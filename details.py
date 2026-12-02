@@ -191,7 +191,8 @@ def to_number(s: str) -> float | None:
 CONTRACT_NO = re.compile(r"(?:Contract\s+(?:number|No\.?)|Numéro\s+(?:du|de)\s+contrat|N(?:o|º|°)\s+de\s+contrat)\s*:?\s*([A-Z0-9][A-Z0-9\-/]{6,30})", re.I)
 BAD_SUPPLIER = re.compile(r"government|gouvernement|canada\.ca|public services|services publics|"
                           r"department|ministère|agency|agence|commission|health canada|santé canada|"
-                          r"table of contents|http|www\.|@", re.I)
+                          r"table of contents|http|www\.|@|division|directorate|branch|secretariat|"
+                          r"\bdirection\b|programme?\b|\bstrategy\b|\bstratégie\b|\bunit\b", re.I)
 
 
 def parse_value(text: str) -> str:
@@ -215,14 +216,24 @@ KNOWN_FIRMS = [
     "Angus Reid", "Vector Research", "Patterson Langlois", "Opinion Search", "Western Opinion Research",
     "Circum Network", "Goss Gilroy", "Hill Strategies", "Ottawa Research", "Bristol Group",
     "Kelly Sears Consulting Group", "Big Village", "Yellow House", "Walker Research",
+    "Vision Critical", "COMPAS", "Stratos", "Youthography", "D-Code", "Kubas Consultants",
+    "Seer Research & Marketing", "Redfern Research", "InQuest Consumer Insights & Planning",
+    "Delphi Group", "R.N. Hargreaves", "Clear Picture", "Vox Pop Labs", "Logit Group", "RIWI",
+    "Capsana", "CareerJoy", "Antima Group", "Le Groupe Antima", "Hackney Research & Consulting",
+    "DataPath Systems", "Walker Consulting Group", "Gaynor LePage",
 ]
+MAX_REPORT_VALUE = 1_500_000  # larger "contract values" in reports are usually ad campaigns
+FIRM_WORD = re.compile(
+    r"^(.*?\b(?:Research|Recherche|Consulting|Consultants?|Group|Groupe|Associates|Associés|Inc|Ltd|Limited|"
+    r"Corporation|Corp|Strategies|Marketing|Insights|Data|Analytics|Labs?|Partners|Systems|"
+    r"Études|Communications|Solutions|Planning)\b\.?(?:\s*\([A-Z]{2,6}\))?)", re.S)
 CANON: list[tuple[re.Pattern, str]] = []
 
 # Brand groups so one firm counts once in charts, whatever its legal name that year
 FIRM_GROUPS = [
     (r"ipsos", "Ipsos"), (r"ekos", "EKOS Research Associates"), (r"l[ée]ger", "Léger"),
     (r"environics", "Environics Research"), (r"earnscliffe", "Earnscliffe Strategy Group"),
-    (r"phoenix", "Phoenix SPI"), (r"harris.?decima|\bdecima", "Harris/Decima"),
+    (r"ph(?:o|œ)enix", "Phoenix SPI"), (r"harris.?decima|\bdecima", "Harris/Decima"),
     (r"strategic counsel|gregg,? kelly", "The Strategic Counsel"),
     (r"\btns\b|kantar|canadian facts", "Kantar / TNS"), (r"narrative research", "Narrative Research"),
     (r"corporate research associates|\bcra\b", "Corporate Research Associates"),
@@ -234,10 +245,13 @@ FIRM_GROUPS = [
     (r"nielsen", "Nielsen"), (r"millward", "Millward Brown"), (r"patterson", "Patterson Langlois"),
     (r"\bnrg\b", "NRG Research Group"), (r"\bgpc\b", "GPC Research"), (r"big village", "Big Village"),
     (r"yellow house", "Yellow House"), (r"kelly sears", "Kelly Sears Consulting Group"),
+    (r"antima", "Antima Group"), (r"d-?code", "D-Code"), (r"career\s?joy", "CareerJoy"),
 ]
 FIRM_GROUP_RES = [(re.compile(p, re.I), name) for p, name in FIRM_GROUPS]
 ALIASES = {"Associés de recherche EKOS": "EKOS Research Associates",
-           "Les Associés de Recherche EKOS": "EKOS Research Associates"}
+           "Les Associés de Recherche EKOS": "EKOS Research Associates",
+           "Phœnix Strategic Perspectives": "Phoenix Strategic Perspectives",
+           "Le Groupe Antima": "Antima Group", "Career Joy": "CareerJoy", "DECODE": "D-Code"}
 
 
 def supplier_group(name: str) -> str:
@@ -275,32 +289,40 @@ def parse_supplier(text: str) -> str:
             s = re.sub(r"^(?:the\s+)?(?:firm\s+)?", "", s, flags=re.I)
             if 3 <= len(s) <= 100 and not BAD_SUPPLIER.search(s) and re.search(r"[A-Za-z]", s):
                 candidates.append(s)
-    # Prefer a known firm name found in a "Prepared by / Supplier" phrase
-    for s in candidates:
-        # earliest match first; at the same spot the longest (most specific) name wins
-        found = [(m.start(), -len(m.group()), name) for rx, name in CANON for m in [rx.search(s)] if m]
-        if found:
-            names, groups = [], set()
-            for _, _, name in sorted(found):
-                g = supplier_group(name)
-                if g not in groups:
-                    groups.add(g)
-                    names.append(name)
-            return " / ".join(names[:3])
-    # Otherwise keep a short, name-like phrase: stop at the first lowercase word
-    for s in candidates:
-        s = s.split(",")[0]
-        if re.search(r"\d", s):
-            continue
-        words = []
-        for w in s.split():
-            if words and w[0].islower() and w.lower() not in ("and", "et", "de", "du", "des", "&"):
-                break
-            words.append(w)
-        out = " ".join(words[:6]).strip(" .,;:-–")
-        if len(out) >= 3 and len(words) >= 2 and not re.search(r"\bde$|\band$|\bet$", out, re.I):
+    for c in candidates:
+        out = clean_supplier(c)
+        if out:
             return out
     return ""
+
+
+def clean_supplier(s: str) -> str:
+    """Turn a captured phrase into a firm name, or '' if it doesn't look like one.
+    Known firms win; otherwise keep text up to a firm word such as 'Research' or 'Inc.'."""
+    if not s:
+        return ""
+    found = [(m.start(), -len(m.group()), name) for rx, name in CANON for m in [rx.search(s)] if m]
+    if found:
+        names, groups = [], set()
+        for _, _, name in sorted(found):
+            g = supplier_group(name)
+            if g not in groups:
+                groups.add(g)
+                names.append(name)
+        return " / ".join(names[:3])
+    s = s.split(",")[0].strip(" .,;:-–")
+    if re.search(r"\d", s) or BAD_SUPPLIER.search(s):
+        return ""
+    m = FIRM_WORD.match(s)
+    if not m:
+        return ""
+    out = m.group(1).strip(" .,;:-–")
+    words = out.split()
+    if not (1 <= len(words) <= 7) or not words[0][:1].isupper():
+        return ""
+    if len(words) == 1 and words[0].lower() in ("research", "recherche", "group", "groupe", "inc", "ltd"):
+        return ""
+    return out
 
 
 def parse_contract_no(text: str) -> str:
@@ -352,6 +374,8 @@ def load_open_data() -> tuple[dict, dict]:
         except ValueError:
             pass
         sup = (r.get("Supplier_Fournisseur_eng") or "").strip()
+        if not re.search(r"[A-Za-zÀ-ÿ]{3}", sup) or re.fullmatch(r"\d{1,2}-[A-Za-z]{3}", sup):
+            sup = ""  # data-entry slips such as "24-Sep"
         if sup and sup not in p["suppliers"]:
             p["suppliers"].append(sup)
         fy = (r.get("Fscl-yr_Ex-fin") or "").strip()
@@ -454,13 +478,18 @@ def main() -> int:
                 od = None
         if od:
             matched += 1
-            r["supplier"] = " / ".join(od["suppliers"]) or r.get("doc_supplier", "")
-            r["budget"] = f"{od['value']:.2f}" if od["value"] else r.get("doc_contract_value", "")
+            r["supplier"] = " / ".join(od["suppliers"]) or clean_supplier(r.get("doc_supplier", ""))
+            doc_val = r.get("doc_contract_value", "")
+            if doc_val and float(doc_val) > MAX_REPORT_VALUE:
+                doc_val = ""
+            r["budget"] = f"{od['value']:.2f}" if od["value"] else doc_val
             r["budget_source"] = "open data" if od["value"] else ("report" if r["budget"] else "")
             r["fiscal_year"] = ", ".join(sorted(od["fy"]))
         else:
-            r["supplier"] = r.get("doc_supplier", "")
+            r["supplier"] = clean_supplier(r.get("doc_supplier", ""))
             r["budget"] = r.get("doc_contract_value", "")
+            if r["budget"] and float(r["budget"]) > MAX_REPORT_VALUE:
+                r["budget"] = ""
             r["budget_source"] = "report" if r["budget"] else ""
             r["fiscal_year"] = ""
 
