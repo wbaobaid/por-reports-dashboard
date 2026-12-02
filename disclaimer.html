@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disclaimer – POR Reports Explorer (unofficial)</title>
+<meta name="description" content="Disclaimer for the unofficial Public Opinion Research Reports Explorer. / Avis de non-responsabilité de l'Explorateur non officiel des rapports de recherche sur l'opinion publique.">
+<style>
+  :root {
+    color-scheme: light;
+    --surface-0: #f6f6f4;
+    --surface-1: #ffffff;
+    --border: #e2e2de;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --accent: #1b64be;
+    --notice-bg: #fff6dd;
+    --notice-border: #e8c66a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --surface-0: #111111;
+      --surface-1: #191919;
+      --border: #2e2e2e;
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --accent: #6aabf1;
+      --notice-bg: #2b2412;
+      --notice-border: #6b5520;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --surface-0: #111111;
+    --surface-1: #191919;
+    --border: #2e2e2e;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --accent: #6aabf1;
+    --notice-bg: #2b2412;
+    --notice-border: #6b5520;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--surface-0); color: var(--text-primary);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px 56px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .top a { color: var(--accent); }
+  .lang-toggle {
+    flex: none; font: inherit; font-size: 14px; color: var(--accent); background: var(--surface-1);
+    border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer;
+  }
+  .lang-toggle:hover { border-color: var(--accent); }
+  article { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 24px 28px; }
+  @media (max-width: 520px) { article { padding: 18px 16px; } }
+  h1 { font-size: 26px; line-height: 1.25; margin: 0 0 4px; }
+  .sub { color: var(--text-secondary); margin: 0 0 20px; font-size: 14px; }
+  h2 { font-size: 17px; margin: 24px 0 6px; }
+  p { margin: 0 0 12px; }
+  a { color: var(--accent); }
+  .key { background: var(--notice-bg); border: 1px solid var(--notice-border); border-radius: 8px; padding: 12px 14px; }
+  [data-lang] { display: none; }
+  html[lang="en"] [data-lang="en"], html[lang="fr"] [data-lang="fr"] { display: block; }
+  html[lang="en"] span[data-lang="en"], html[lang="fr"] span[data-lang="fr"] { display: inline; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a href="./" id="back"><span data-lang="en">← Back to the dashboard</span><span data-lang="fr">← Retour au tableau de bord</span></a>
+    <button type="button" class="lang-toggle" id="lang-toggle"></button>
+  </div>
+
+  <article data-lang="en" lang="en">
+    <h1>Disclaimer</h1>
+    <p class="sub">Public Opinion Research Reports Explorer (unofficial)</p>
+
+    <h2>Unofficial and independent</h2>
+    <p>This dashboard is an independent, volunteer project. It is <strong>not an official Government of Canada website</strong>, and it is not affiliated with, endorsed by, or maintained by the Government of Canada, Library and Archives Canada (LAC), or Public Services and Procurement Canada (PSPC).</p>
+
+    <h2>Accuracy of the information</h2>
+    <p>The information is compiled automatically from public sources: the <a href="https://epe.lac-bac.gc.ca/100/200/301/pwgsc-tpsgc/por-ef/">LAC archive of public opinion research reports</a>, <a href="https://open.canada.ca/data/en/dataset/543297c5-b7f7-46da-8fcd-7ba03c77b088">PSPC open data</a>, and text extracted from the reports themselves. Automated collection can produce errors, omissions or outdated information. In particular, supplier names and budgets may be incomplete or wrong, and many studies have no known budget. <strong>We cannot guarantee that the information is accurate, complete or current.</strong></p>
+    <p class="key"><strong>Do not rely on this dashboard as your only source.</strong> Always check facts, figures and report details against the original reports and official government sources before using them.</p>
+
+    <h2>No warranty and no liability</h2>
+    <p>This dashboard is provided "as is", without warranty of any kind. To the fullest extent permitted by law, the creator accepts no liability for any loss or damage arising from its use. Nothing on this site is legal, financial or professional advice.</p>
+
+    <h2>Ownership of the reports</h2>
+    <p>The reports remain the property of their respective owners (© His Majesty the King in Right of Canada). This site links to them and shows short excerpts only to make them searchable.</p>
+
+    <h2>Open data licence</h2>
+    <p>Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>.</p>
+
+    <h2>Found an error?</h2>
+    <p>Please report it on the project's <a href="https://github.com/wbaobaid/por-reports-dashboard/issues">GitHub Issues page</a>.</p>
+  </article>
+
+  <article data-lang="fr" lang="fr">
+    <h1>Avis de non-responsabilité</h1>
+    <p class="sub">Explorateur des rapports de recherche sur l'opinion publique (non officiel)</p>
+
+    <h2>Site non officiel et indépendant</h2>
+    <p>Ce tableau de bord est un projet indépendant et bénévole. Il <strong>ne s'agit pas d'un site officiel du gouvernement du Canada</strong>; il n'est ni affilié au gouvernement du Canada, à Bibliothèque et Archives Canada (BAC) ou à Services publics et Approvisionnement Canada (SPAC), ni approuvé ou tenu à jour par ceux-ci.</p>
+
+    <h2>Exactitude des renseignements</h2>
+    <p>Les renseignements sont compilés automatiquement à partir de sources publiques : les <a href="https://epe.lac-bac.gc.ca/100/200/301/pwgsc-tpsgc/por-ef/">archives de BAC des rapports de recherche sur l'opinion publique</a>, les <a href="https://ouvert.canada.ca/data/fr/dataset/543297c5-b7f7-46da-8fcd-7ba03c77b088">données ouvertes de SPAC</a> et le texte extrait des rapports eux-mêmes. La collecte automatisée peut entraîner des erreurs, des omissions ou des renseignements périmés. En particulier, les noms de fournisseurs et les budgets peuvent être incomplets ou inexacts, et le budget de nombreuses études est inconnu. <strong>Nous ne pouvons garantir l'exactitude, l'exhaustivité ni l'actualité des renseignements.</strong></p>
+    <p class="key"><strong>Ne vous fiez pas uniquement à ce tableau de bord.</strong> Vérifiez toujours les faits, les chiffres et les détails des rapports auprès des rapports originaux et des sources gouvernementales officielles avant de les utiliser.</p>
+
+    <h2>Aucune garantie ni responsabilité</h2>
+    <p>Ce tableau de bord est fourni « tel quel », sans garantie d'aucune sorte. Dans toute la mesure permise par la loi, son auteur décline toute responsabilité à l'égard des pertes ou dommages découlant de son utilisation. Rien sur ce site ne constitue un avis juridique, financier ou professionnel.</p>
+
+    <h2>Propriété des rapports</h2>
+    <p>Les rapports demeurent la propriété de leurs titulaires respectifs (© Sa Majesté le Roi du chef du Canada). Ce site renvoie vers ces rapports et n'en affiche que de courts extraits afin de permettre la recherche.</p>
+
+    <h2>Licence des données ouvertes</h2>
+    <p>Contient des informations visées par la <a href="https://ouvert.canada.ca/fr/licence-du-gouvernement-ouvert-canada">Licence du gouvernement ouvert – Canada</a>.</p>
+
+    <h2>Vous avez trouvé une erreur?</h2>
+    <p>Signalez-la sur la <a href="https://github.com/wbaobaid/por-reports-dashboard/issues">page GitHub Issues</a> du projet.</p>
+  </article>
+</div>
+<script>
+  // Same language choice as the dashboard: #lang=fr in the address, then the saved choice, then the browser
+  function initialLanguage() {
+    const h = new URLSearchParams(location.hash.slice(1)).get("lang");
+    if (h === "en" || h === "fr") return h;
+    try { const s = localStorage.getItem("por-lang"); if (s === "en" || s === "fr") return s; } catch (e) {}
+    return (navigator.language || "").toLowerCase().startsWith("fr") ? "fr" : "en";
+  }
+  function setLanguage(l) {
+    document.documentElement.lang = l;
+    document.title = l === "fr"
+      ? "Avis de non-responsabilité – Explorateur des rapports de ROP (non officiel)"
+      : "Disclaimer – POR Reports Explorer (unofficial)";
+    const btn = document.getElementById("lang-toggle");
+    btn.textContent = l === "fr" ? "English" : "Français";
+    btn.lang = l === "fr" ? "en" : "fr";
+    document.getElementById("back").href = "./#lang=" + l;
+    history.replaceState(null, "", "#lang=" + l);
+    try { localStorage.setItem("por-lang", l); } catch (e) {}
+  }
+  let L = initialLanguage();
+  setLanguage(L);
+  document.getElementById("lang-toggle").onclick = () => { L = L === "fr" ? "en" : "fr"; setLanguage(L); };
+</script>
+</body>
+</html>

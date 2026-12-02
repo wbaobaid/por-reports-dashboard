@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>POR Reports Dashboard</title>
+<title>POR Reports Explorer (unofficial)</title>
 <meta name="description" content="Government of Canada Public Opinion Research reports, with suppliers and budgets, updated daily. / Rapports de recherche sur l'opinion publique du gouvernement du Canada, avec fournisseurs et budgets, mis à jour chaque jour.">
 <style>
   :root {
@@ -20,6 +20,8 @@
     --series-1-hover: #1b64be;
     --mark: #fff0b3;
     --new: #008a17;
+    --notice-bg: #fff6dd;
+    --notice-border: #e8c66a;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
@@ -36,6 +38,8 @@
       --series-1-hover: #6aabf1;
       --mark: #5a4a00;
       --new: #0aac23;
+      --notice-bg: #2b2412;
+      --notice-border: #6b5520;
     }
   }
   :root[data-theme="dark"] {
@@ -52,6 +56,8 @@
     --series-1-hover: #6aabf1;
     --mark: #5a4a00;
     --new: #0aac23;
+    --notice-bg: #2b2412;
+    --notice-border: #6b5520;
   }
   * { box-sizing: border-box; }
   body {
@@ -67,6 +73,11 @@
   }
   .lang-toggle:hover { border-color: var(--accent); }
   header p { margin: 0; color: var(--text-secondary); }
+  header p.notice {
+    margin-top: 12px; padding: 8px 12px; border-radius: 8px; font-size: 14px;
+    background: var(--notice-bg); border: 1px solid var(--notice-border); color: var(--text-primary);
+  }
+  footer p { margin: 0 0 6px; }
   a { color: var(--accent); }
   mark { background: var(--mark); color: inherit; border-radius: 2px; padding: 0 1px; }
 
@@ -175,6 +186,7 @@
       <button type="button" id="lang-toggle" class="lang-toggle"></button>
     </div>
     <p><span id="t-intro"></span> <span id="updated"></span> · <a href="data/por_reports.csv" download id="t-download"></a></p>
+    <p class="notice" id="t-notice" role="note"></p>
   </header>
 
   <div class="filters" role="search">
@@ -190,7 +202,7 @@
 
   <div id="app"><p class="muted">Loading data… / Chargement des données…</p></div>
 
-  <footer id="t-footer"></footer>
+  <footer><p id="t-footer"></p><p><a id="t-disclaimer" href="disclaimer.html"></a> · Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada" lang="en">Open Government Licence – Canada</a> / Contient des informations visées par la <a href="https://ouvert.canada.ca/fr/licence-du-gouvernement-ouvert-canada" lang="fr">Licence du gouvernement ouvert – Canada</a>.</p></footer>
 </div>
 <div class="tip" id="tip" role="tooltip"></div>
 
@@ -206,8 +218,10 @@ const OPEN = { en: "https://open.canada.ca/data/en/dataset/543297c5-b7f7-46da-8f
 // ---------- interface text ----------
 const T = {
   en: {
-    pageTitle: "POR Reports Dashboard",
-    title: "Government of Canada Public Opinion Research Reports",
+    pageTitle: "POR Reports Explorer (unofficial)",
+    title: "Public Opinion Research Reports Explorer (unofficial)",
+    notice: `<strong>Unofficial, independently compiled data.</strong> It may contain errors; please verify with official sources. <a href="disclaimer.html#lang=en">Read the full disclaimer</a>`,
+    disclaimer: "Disclaimer",
     intro: `Reports from the <a href="${LAC}" target="_blank" rel="noopener">Library and Archives Canada archive</a>, with suppliers and budgets from <a href="${OPEN.en}" target="_blank" rel="noopener">open.canada.ca</a> and the reports themselves. Refreshed daily.`,
     updated: d => `Data updated ${d}.`,
     download: "Download CSV",
@@ -243,8 +257,10 @@ const T = {
     loadError: (u, e) => `Couldn't load <code>${u}</code> (${e}). If you opened this file directly from disk, serve the folder instead, e.g. <code>python -m http.server</code>.`,
   },
   fr: {
-    pageTitle: "Tableau de bord des rapports de ROP",
-    title: "Rapports de recherche sur l'opinion publique du gouvernement du Canada",
+    pageTitle: "Explorateur des rapports de ROP (non officiel)",
+    title: "Explorateur des rapports de recherche sur l'opinion publique (non officiel)",
+    notice: `<strong>Données non officielles, compilées de façon indépendante.</strong> Elles peuvent contenir des erreurs; veuillez les vérifier auprès des sources officielles. <a href="disclaimer.html#lang=fr">Lire l'avis de non-responsabilité complet</a>`,
+    disclaimer: "Avis de non-responsabilité",
     intro: `Rapports tirés des <a href="${LAC}" target="_blank" rel="noopener">archives de Bibliothèque et Archives Canada</a>, avec les fournisseurs et les budgets provenant de <a href="${OPEN.fr}" target="_blank" rel="noopener">ouvert.canada.ca</a> et des rapports eux-mêmes. Mis à jour chaque jour.`,
     updated: d => `Données mises à jour le ${d}.`,
     download: "Télécharger le CSV",
@@ -677,6 +693,9 @@ function applyLanguage() {
   [...$("yfrom").options].forEach(o => o.text = x.from(o.value));
   [...$("yto").options].forEach(o => o.text = x.to(o.value));
   $("t-footer").textContent = x.footer;
+  $("t-notice").innerHTML = x.notice;
+  $("t-disclaimer").textContent = x.disclaimer;
+  $("t-disclaimer").href = "disclaimer.html#lang=" + L;
   const optionsFor = (skip, keyOf, labeler, allKeys) => () => {
     const n = {}; filtered(skip).forEach(s => { const k = keyOf(s); n[k] = (n[k] || 0) + 1; });
     return allKeys().map(k => ({ value: k, label: labeler(k), n: n[k] || 0 }))

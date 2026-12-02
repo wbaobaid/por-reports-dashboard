@@ -1,4 +1,20 @@
-# POR Reports Dashboard
+# Public Opinion Research Reports Explorer (unofficial)
+
+> **Disclaimer.** This is an independent, volunteer project. It is **not an official
+> Government of Canada website**, and it is not affiliated with, endorsed by, or
+> maintained by the Government of Canada, Library and Archives Canada (LAC), or Public
+> Services and Procurement Canada (PSPC). The data is compiled automatically and may
+> contain errors, omissions or outdated information; supplier names and budgets in
+> particular may be incomplete or wrong. **Do not rely on it as your only source**:
+> always check facts against the original reports and official government sources.
+> It is provided "as is", without warranty of any kind, and to the fullest extent
+> permitted by law the creator accepts no liability for any loss or damage arising
+> from its use. Nothing here is legal, financial or professional advice. The reports
+> remain © His Majesty the King in Right of Canada; this project links to them and
+> stores short excerpts only to make them searchable. Contains information licensed
+> under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada).
+> Found an error? Please [open an issue](https://github.com/wbaobaid/por-reports-dashboard/issues).
+> Full bilingual text: [`disclaimer.html`](disclaimer.html).
 
 A daily-updated CSV and dashboard of every **Government of Canada Public Opinion
 Research (POR) report** in the Library and Archives Canada archive
@@ -23,6 +39,7 @@ page). Filters are kept in the page address, so a filtered view can be shared as
 | `scraper.py` | Crawls the archive (departments, then years, then reports) and writes `data/por_reports.csv` |
 | `details.py` | Adds supplier, budget and contract number to the CSV (open data + report files) and writes `data/search_text.json` |
 | `.github/workflows/update-data.yml` | Runs both scripts every day at 09:17 UTC and commits the data when it changes |
+| `disclaimer.html` | The bilingual disclaimer page, linked from the dashboard |
 | `index.html` | The dashboard. It reads `data/por_reports.csv` from the same site, so it shows the new data after each daily run |
 | `data/por_reports.csv` | The data |
 | `data/search_text.json` | About 1,200 characters of each report (its executive summary where one is found), for keyword search |
