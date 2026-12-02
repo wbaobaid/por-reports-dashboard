@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What's new – POR Reports Explorer (unofficial)</title>
+<meta name="description" content="Version history of the unofficial Public Opinion Research Reports Explorer. / Historique des versions de l'Explorateur non officiel des rapports de recherche sur l'opinion publique.">
+<style>
+  :root {
+    color-scheme: light;
+    --surface-0: #f6f6f4;
+    --surface-1: #ffffff;
+    --border: #e2e2de;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --accent: #1b64be;
+    --notice-bg: #fff6dd;
+    --notice-border: #e8c66a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --surface-0: #111111;
+      --surface-1: #191919;
+      --border: #2e2e2e;
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --accent: #6aabf1;
+      --notice-bg: #2b2412;
+      --notice-border: #6b5520;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --surface-0: #111111;
+    --surface-1: #191919;
+    --border: #2e2e2e;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --accent: #6aabf1;
+    --notice-bg: #2b2412;
+    --notice-border: #6b5520;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--surface-0); color: var(--text-primary);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px 56px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .top a { color: var(--accent); }
+  .lang-toggle {
+    flex: none; font: inherit; font-size: 14px; color: var(--accent); background: var(--surface-1);
+    border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer;
+  }
+  .lang-toggle:hover { border-color: var(--accent); }
+  article { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 24px 28px; }
+  @media (max-width: 520px) { article { padding: 18px 16px; } }
+  h1 { font-size: 26px; line-height: 1.25; margin: 0 0 4px; }
+  .sub { color: var(--text-secondary); margin: 0 0 20px; font-size: 14px; }
+  h2 { font-size: 17px; margin: 24px 0 6px; }
+  p { margin: 0 0 12px; }
+  a { color: var(--accent); }
+  .key { background: var(--notice-bg); border: 1px solid var(--notice-border); border-radius: 8px; padding: 12px 14px; }
+  .intro { color: var(--text-secondary); font-size: 14px; }
+  .release { border-top: 1px solid var(--border); padding-top: 18px; margin-top: 18px; }
+  .release:first-of-type { border-top: 0; margin-top: 8px; padding-top: 0; }
+  .release h2 { margin: 0 0 2px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .release .date { color: var(--text-secondary); font-size: 14px; font-weight: 400; }
+  .current { font-size: 12px; font-weight: 600; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; }
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-secondary); margin: 14px 0 4px; }
+  ul { margin: 0 0 6px; padding-left: 20px; }
+  li { margin: 2px 0; }
+  [data-lang] { display: none; }
+  html[lang="en"] [data-lang="en"], html[lang="fr"] [data-lang="fr"] { display: block; }
+  html[lang="en"] span[data-lang="en"], html[lang="fr"] span[data-lang="fr"] { display: inline; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a href="./" id="back"><span data-lang="en">← Back to the dashboard</span><span data-lang="fr">← Retour au tableau de bord</span></a>
+    <button type="button" class="lang-toggle" id="lang-toggle"></button>
+  </div>
+  <article>
+    <h1 id="h1"></h1>
+    <p class="sub" id="sub"></p>
+    <p class="intro" id="intro"></p>
+    <div id="log"></div>
+  </article>
+</div>
+<script>
+// Version history, newest first, in the Keep a Changelog style. Each release adds 0.01: 0.11, 0.12, 0.13...
+// When releasing: add an entry here, in CHANGELOG.md, and update VERSION in index.html.
+const RELEASES = [
+  { v: "0.15", date: "2026-12-02", changes: {
+    fixed: [
+      ["The department and research firm charts now follow every filter. Selecting departments shows only those departments' figures in all charts and tiles.",
+       "Les graphiques des ministères et des firmes de recherche tiennent maintenant compte de tous les filtres. Quand vous choisissez des ministères, seuls leurs chiffres s'affichent dans tous les graphiques et toutes les tuiles."],
+    ],
+    added: [
+      ["This \u201cWhat's new\u201d page listing every version, in English and French.", "Cette page « Nouveautés » qui présente chaque version, en français et en anglais."],
+      ["Version number shown at the bottom of the dashboard.", "Numéro de version affiché au bas du tableau de bord."],
+    ] } },
+  { v: "0.14", date: "2026-12-02", changes: {
+    added: [
+      ["Disclaimer page (English and French), linked from a notice under the title and from the bottom of the dashboard.",
+       "Page d'avis de non-responsabilité (français et anglais), accessible par un avis sous le titre et au bas du tableau de bord."],
+      ["Open Government Licence – Canada attribution.", "Mention de la Licence du gouvernement ouvert – Canada."],
+      ["\u201cResearch firms\u201d tile: how many firms appear in the filtered studies.", "Tuile « Firmes de recherche » : nombre de firmes présentes dans les études filtrées."],
+    ],
+    changed: [
+      ["Renamed to \u201cPublic Opinion Research Reports Explorer (unofficial)\u201d.", "Nouveau nom : « Explorateur des rapports de recherche sur l'opinion publique (non officiel) »."],
+    ],
+    removed: [
+      ["\u201cMedian budget\u201d tile.", "Tuile « Budget médian »."],
+    ] } },
+  { v: "0.13", date: "2026-12-02", changes: {
+    added: [
+      ["English / Français button that switches the whole dashboard, remembers the choice, and opens in French for French-language browsers.",
+       "Bouton English / Français qui change la langue de tout le tableau de bord, mémorise le choix et s'ouvre en français pour les navigateurs en français."],
+      ["Link from each report to its version in the other language.", "Lien de chaque rapport vers sa version dans l'autre langue."],
+    ],
+    changed: [
+      ["The reports list shows each study once, in the chosen language, instead of separate English and French rows. Studies published in one language only appear in that language.",
+       "La liste montre chaque étude une seule fois, dans la langue choisie, au lieu de lignes distinctes en français et en anglais. Les études publiées dans une seule langue s'affichent dans cette langue."],
+      ["Keyword search covers both languages.", "La recherche par mots clés porte sur les deux langues."],
+    ],
+    removed: [
+      ["\u201cEnglish & French / English only / French only\u201d filter, replaced by the language button.", "Filtre « français et anglais / français seulement / anglais seulement », remplacé par le bouton de langue."],
+    ] } },
+  { v: "0.12", date: "2026-12-02", changes: {
+    added: [
+      ["Supplier and budget for each study, from the PSPC open data on public opinion research and from the reports themselves.",
+       "Fournisseur et budget de chaque étude, tirés des données ouvertes de SPAC sur la recherche sur l'opinion publique et des rapports eux-mêmes."],
+      ["Keyword search across report excerpts, with highlighted matches.", "Recherche par mots clés dans des extraits des rapports, avec mise en évidence des résultats."],
+      ["Multi-select filters for departments and research firms.", "Filtres à choix multiples pour les ministères et les firmes de recherche."],
+      ["Budget tiles, a \u201cknown budget per year\u201d chart and a \u201ctop research firms\u201d chart.", "Tuiles de budget, graphique « Budget connu par année » et graphique « Principales firmes »."],
+      ["Choice of 5, 10, 20, 50 or 100 reports per page.", "Choix de 5, 10, 20, 50 ou 100 rapports par page."],
+      ["Filters kept in the page address so a view can be shared as a link.", "Filtres conservés dans l'adresse de la page pour partager une vue par lien."],
+    ] } },
+  { v: "0.11", date: "2026-12-02", changes: {
+    added: [
+      ["CSV of every report in the Library and Archives Canada public opinion research archive.",
+       "Fichier CSV de tous les rapports des archives de recherche sur l'opinion publique de Bibliothèque et Archives Canada."],
+      ["Daily automatic update of the CSV.", "Mise à jour automatique quotidienne du fichier CSV."],
+      ["Dashboard with summary tiles, charts, filters and a searchable list of reports.", "Tableau de bord avec tuiles sommaires, graphiques, filtres et liste de rapports consultable."],
+    ] } },
+];
+const TXT = {
+  en: { title: "What's new", sub: "Public Opinion Research Reports Explorer (unofficial)",
+        intro: "Every version of the dashboard, newest first. Each release raises the version number by 0.01 (0.11, 0.12, 0.13 and so on); version 1.0 will mark the first stable release. The data itself is refreshed daily by an automated job, and those daily updates are not versions.",
+        current: "Current version", version: "Version",
+        kinds: { added: "Added", changed: "Changed", fixed: "Fixed", removed: "Removed" },
+        page: "What's new – POR Reports Explorer (unofficial)" },
+  fr: { title: "Nouveautés", sub: "Explorateur des rapports de recherche sur l'opinion publique (non officiel)",
+        intro: "Toutes les versions du tableau de bord, de la plus récente à la plus ancienne. Chaque nouvelle version augmente le numéro de 0,01 (0.11, 0.12, 0.13, etc.); la version 1.0 marquera la première version stable. Les données elles-mêmes sont mises à jour chaque jour par un processus automatisé; ces mises à jour quotidiennes ne sont pas des versions.",
+        current: "Version actuelle", version: "Version",
+        kinds: { added: "Ajouts", changed: "Modifications", fixed: "Corrections", removed: "Retraits" },
+        page: "Nouveautés – Explorateur des rapports de ROP (non officiel)" },
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function render(l) {
+  const x = TXT[l], i = l === "fr" ? 1 : 0;
+  const date = d => new Date(d + "T12:00:00").toLocaleDateString(l === "fr" ? "fr-CA" : "en-CA", { year: "numeric", month: "long", day: "numeric" });
+  document.getElementById("h1").textContent = x.title;
+  document.getElementById("sub").textContent = x.sub;
+  document.getElementById("intro").textContent = x.intro;
+  document.getElementById("log").innerHTML = RELEASES.map((r, n) => `
+    <section class="release" id="v${r.v}">
+      <h2>${x.version} ${r.v} <span class="date">${date(r.date)}</span>${n === 0 ? `<span class="current">${x.current}</span>` : ""}</h2>
+      ${["fixed", "added", "changed", "removed"].filter(k => r.changes[k]).map(k => `
+        <h3>${x.kinds[k]}</h3><ul>${r.changes[k].map(c => `<li>${esc(c[i])}</li>`).join("")}</ul>`).join("")}
+    </section>`).join("");
+  document.title = x.page;
+}
+function initialLanguage() {
+  const h = new URLSearchParams(location.hash.slice(1)).get("lang");
+  if (h === "en" || h === "fr") return h;
+  try { const s = localStorage.getItem("por-lang"); if (s === "en" || s === "fr") return s; } catch (e) {}
+  return (navigator.language || "").toLowerCase().startsWith("fr") ? "fr" : "en";
+}
+function setLanguage(l) {
+  document.documentElement.lang = l;
+  render(l);
+  const btn = document.getElementById("lang-toggle");
+  btn.textContent = l === "fr" ? "English" : "Français";
+  btn.lang = l === "fr" ? "en" : "fr";
+  document.getElementById("back").href = "./#lang=" + l;
+  history.replaceState(null, "", "#lang=" + l);
+  try { localStorage.setItem("por-lang", l); } catch (e) {}
+}
+let L = initialLanguage();
+setLanguage(L);
+document.getElementById("lang-toggle").onclick = () => { L = L === "fr" ? "en" : "fr"; setLanguage(L); };
+</script>
+</body>
+</html>

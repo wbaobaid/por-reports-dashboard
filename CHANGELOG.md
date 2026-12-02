@@ -1,0 +1,75 @@
+# Changelog
+
+All notable changes to the Public Opinion Research Reports Explorer are listed here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Each release raises the version number by 0.01 (0.11, 0.12, 0.13 and so on);
+version 1.0 will mark the first stable release.
+
+The data itself is refreshed every day by an automated job; those daily data updates
+are not versions. Versions track changes to the dashboard and the data collection.
+
+A bilingual version of this log is on the dashboard's "What's new" page (`changelog.html`).
+
+## [0.15] - 2026-12-02
+
+### Fixed
+- The department and research firm charts now follow every filter. Selecting
+  departments shows only those departments' figures in all charts and tiles.
+
+### Added
+- "What's new" page listing every version, in English and French.
+- Version number shown at the bottom of the dashboard.
+
+## [0.14] - 2026-12-02
+
+### Added
+- Disclaimer page (English and French), linked from a notice under the title and from
+  the bottom of the dashboard.
+- Open Government Licence – Canada attribution.
+- "Research firms" tile: how many firms appear in the filtered studies.
+
+### Changed
+- Renamed to "Public Opinion Research Reports Explorer (unofficial)".
+
+### Removed
+- "Median budget" tile.
+
+## [0.13] - 2026-12-02
+
+### Added
+- English / Français button that switches the whole dashboard, remembers the choice,
+  and opens in French for French-language browsers.
+- Link from each report to its version in the other language.
+
+### Changed
+- The reports list shows each study once, in the chosen language, instead of separate
+  English and French rows. Studies published in one language only appear in that language.
+- Keyword search covers both languages.
+
+### Removed
+- "English & French / English only / French only" filter, replaced by the language button.
+
+## [0.12] - 2026-12-02
+
+### Added
+- Supplier and budget for each study, from the PSPC open data on public opinion research
+  and from the reports themselves.
+- Keyword search across report excerpts, with highlighted matches.
+- Multi-select filters for departments and research firms.
+- Budget tiles and a "known budget per year" chart; "top research firms" chart.
+- Choice of 5, 10, 20, 50 or 100 reports per page.
+- Filters kept in the page address so a view can be shared as a link.
+
+## [0.11] - 2026-12-02
+
+### Added
+- CSV of every report in the Library and Archives Canada public opinion research archive.
+- Daily automatic update of the CSV through GitHub Actions.
+- Dashboard with summary tiles, studies-per-year and top-departments charts,
+  filters, and a searchable list of reports.
+
+[0.15]: https://github.com/wbaobaid/por-reports-dashboard/releases/tag/v0.15
+[0.14]: https://github.com/wbaobaid/por-reports-dashboard/releases/tag/v0.14
+[0.13]: https://github.com/wbaobaid/por-reports-dashboard/releases/tag/v0.13
+[0.12]: https://github.com/wbaobaid/por-reports-dashboard/releases/tag/v0.12
+[0.11]: https://github.com/wbaobaid/por-reports-dashboard/releases/tag/v0.11

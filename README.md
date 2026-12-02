@@ -40,6 +40,8 @@ page). Filters are kept in the page address, so a filtered view can be shared as
 | `details.py` | Adds supplier, budget and contract number to the CSV (open data + report files) and writes `data/search_text.json` |
 | `.github/workflows/update-data.yml` | Runs both scripts every day at 09:17 UTC and commits the data when it changes |
 | `disclaimer.html` | The bilingual disclaimer page, linked from the dashboard |
+| `changelog.html` | The bilingual "What's new" page: every version and what changed |
+| `CHANGELOG.md` | The same version history, in English |
 | `index.html` | The dashboard. It reads `data/por_reports.csv` from the same site, so it shows the new data after each daily run |
 | `data/por_reports.csv` | The data |
 | `data/search_text.json` | About 1,200 characters of each report (its executive summary where one is found), for keyword search |
@@ -81,6 +83,17 @@ dashboard counts **studies** (unique POR numbers) and **listings** (rows) separa
 GitHub pauses scheduled workflows in repositories that have had no activity for
 60 days. The daily data commits count as activity as long as the archive keeps
 changing. If the workflow does get paused, re-enable it from the Actions tab.
+
+## Versions
+
+The current version is shown at the bottom of the dashboard. Each release raises the
+number by 0.01: **0.11, 0.12, 0.13** and so on; 1.0 will mark the first stable release.
+Daily data refreshes are not versions. Each version is tagged in git (`v0.11`, `v0.12`, ...).
+
+To release a new version:
+1. Change `VERSION` near the top of the script in `index.html`.
+2. Add the entry at the top of `RELEASES` in `changelog.html` (English and French) and in `CHANGELOG.md`.
+3. Commit, then tag it: `git tag v0.16 && git push origin v0.16`.
 
 ## Run locally
 

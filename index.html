@@ -202,11 +202,12 @@
 
   <div id="app"><p class="muted">Loading data… / Chargement des données…</p></div>
 
-  <footer><p id="t-footer"></p><p><a id="t-disclaimer" href="disclaimer.html"></a> · Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada" lang="en">Open Government Licence – Canada</a> / Contient des informations visées par la <a href="https://ouvert.canada.ca/fr/licence-du-gouvernement-ouvert-canada" lang="fr">Licence du gouvernement ouvert – Canada</a>.</p></footer>
+  <footer><p id="t-footer"></p><p><span id="t-version"></span> · <a id="t-changelog" href="changelog.html"></a> · <a id="t-disclaimer" href="disclaimer.html"></a> · Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada" lang="en">Open Government Licence – Canada</a> / Contient des informations visées par la <a href="https://ouvert.canada.ca/fr/licence-du-gouvernement-ouvert-canada" lang="fr">Licence du gouvernement ouvert – Canada</a>.</p></footer>
 </div>
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
+const VERSION = "0.15"; // each release adds 0.01 (0.11, 0.12, ...); see changelog.html and CHANGELOG.md
 const CSV_URL = "data/por_reports.csv";
 const TEXT_URL = "data/search_text.json";
 const NEW_DAYS = 30;
@@ -221,7 +222,7 @@ const T = {
     pageTitle: "POR Reports Explorer (unofficial)",
     title: "Public Opinion Research Reports Explorer (unofficial)",
     notice: `<strong>Unofficial, independently compiled data.</strong> It may contain errors; please verify with official sources. <a href="disclaimer.html#lang=en">Read the full disclaimer</a>`,
-    disclaimer: "Disclaimer",
+    disclaimer: "Disclaimer", version: v => "Version " + v, changelog: "What's new",
     intro: `Reports from the <a href="${LAC}" target="_blank" rel="noopener">Library and Archives Canada archive</a>, with suppliers and budgets from <a href="${OPEN.en}" target="_blank" rel="noopener">open.canada.ca</a> and the reports themselves. Refreshed daily.`,
     updated: d => `Data updated ${d}.`,
     download: "Download CSV",
@@ -242,8 +243,8 @@ const T = {
     added: n => `Added in last ${n} days`, tracking: d => "tracking since " + d,
     cYear: "Studies per year", cYearHint: "Click a bar to show only that year; click again to show all.",
     cBudget: "Known budget per year", cBudgetHint: "Contract values of studies with a known budget.",
-    cDept: "Top departments by studies", cDeptHint: "Click to add or remove a department from the filter.",
-    cFirm: "Top research firms by studies", cFirmHint: "Click to add or remove a firm from the filter.",
+    cDept: "Top departments by studies", cDeptHint: "Reflects all filters. Click a bar to add or remove that department from the filter.",
+    cFirm: "Top research firms by studies", cFirmHint: "Reflects all filters. Click a bar to add or remove that firm from the filter.",
     noData: "No data for these filters",
     nStudies: n => `<b>${n}</b> studies`, withBudget: (a, b) => `${a} of ${b} studies have a budget`,
     knownBudget: m => `${m} known budget`,
@@ -260,7 +261,7 @@ const T = {
     pageTitle: "Explorateur des rapports de ROP (non officiel)",
     title: "Explorateur des rapports de recherche sur l'opinion publique (non officiel)",
     notice: `<strong>Données non officielles, compilées de façon indépendante.</strong> Elles peuvent contenir des erreurs; veuillez les vérifier auprès des sources officielles. <a href="disclaimer.html#lang=fr">Lire l'avis de non-responsabilité complet</a>`,
-    disclaimer: "Avis de non-responsabilité",
+    disclaimer: "Avis de non-responsabilité", version: v => "Version " + v, changelog: "Nouveautés",
     intro: `Rapports tirés des <a href="${LAC}" target="_blank" rel="noopener">archives de Bibliothèque et Archives Canada</a>, avec les fournisseurs et les budgets provenant de <a href="${OPEN.fr}" target="_blank" rel="noopener">ouvert.canada.ca</a> et des rapports eux-mêmes. Mis à jour chaque jour.`,
     updated: d => `Données mises à jour le ${d}.`,
     download: "Télécharger le CSV",
@@ -281,8 +282,8 @@ const T = {
     added: n => `Ajoutées depuis ${n} jours`, tracking: d => "suivi depuis le " + d,
     cYear: "Études par année", cYearHint: "Cliquez sur une barre pour n'afficher que cette année; cliquez de nouveau pour tout afficher.",
     cBudget: "Budget connu par année", cBudgetHint: "Valeur des contrats des études au budget connu.",
-    cDept: "Principaux ministères selon le nombre d'études", cDeptHint: "Cliquez pour ajouter ou retirer un ministère du filtre.",
-    cFirm: "Principales firmes selon le nombre d'études", cFirmHint: "Cliquez pour ajouter ou retirer une firme du filtre.",
+    cDept: "Principaux ministères selon le nombre d'études", cDeptHint: "Tient compte de tous les filtres. Cliquez sur une barre pour ajouter ou retirer ce ministère du filtre.",
+    cFirm: "Principales firmes selon le nombre d'études", cFirmHint: "Tient compte de tous les filtres. Cliquez sur une barre pour ajouter ou retirer cette firme du filtre.",
     noData: "Aucune donnée pour ces filtres",
     nStudies: n => `<b>${n}</b> études`, withBudget: (a, b) => `${a} des ${b} études ont un budget`,
     knownBudget: m => `${m} de budget connu`,
@@ -606,8 +607,8 @@ function render() {
   columnChart($("c-budget"), bItems, { label: x.cBudget, fmtAxis: moneyShort, active: single, onPick: pickYear,
     tipHtml: d => `${d.k}<br><b>${money(d.v)}</b><br>${x.withBudget(fmt(nbYear[d.k] || 0), fmt(byYear[d.k] || 0))}` });
 
-  // Department & firm charts ignore their own filter so you can see the alternatives
-  const deptSt = filtered("dept"), supSt = filtered("sup");
+  // Every chart and tile uses the same filtered set of studies
+  const deptSt = st, supSt = st;
   const count = (arr, key) => { const o = {}; arr.forEach(s => { const k = key(s); if (k) o[k] = (o[k] || 0) + 1; }); return o; };
   const top = (o, labeler) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => ({ k, v, label: labeler(k) }));
   const sumBy = (arr, key, k) => arr.filter(s => key(s) === k).reduce((a, s) => a + s.budget, 0);
@@ -696,6 +697,9 @@ function applyLanguage() {
   $("t-notice").innerHTML = x.notice;
   $("t-disclaimer").textContent = x.disclaimer;
   $("t-disclaimer").href = "disclaimer.html#lang=" + L;
+  $("t-version").textContent = x.version(VERSION);
+  $("t-changelog").textContent = x.changelog;
+  $("t-changelog").href = "changelog.html#lang=" + L;
   const optionsFor = (skip, keyOf, labeler, allKeys) => () => {
     const n = {}; filtered(skip).forEach(s => { const k = keyOf(s); n[k] = (n[k] || 0) + 1; });
     return allKeys().map(k => ({ value: k, label: labeler(k), n: n[k] || 0 }))
