@@ -34,7 +34,11 @@ BASE = "https://epe.lac-bac.gc.ca/100/200/301/pwgsc-tpsgc/por-ef/"
 LINK_RE = re.compile(r'<A\s+HREF="([^"]+)"[^>]*>(.*?)</A>', re.I | re.S)
 TAG_RE = re.compile(r"<[^>]+>")
 # "POR 052-23 - Title" (recent) or "2003-1032 - Title" (older)
-POR_RE = re.compile(r"^\s*(?:POR\s+)?([0-9]{2,4}-[0-9A-Za-z]+)\s+[-–]\s+(.*)$", re.I | re.S)
+# English "POR", French "ROP" / "POE"
+POR_RE = re.compile(r"^\s*(?:POR|ROP|POE)\s*([0-9]{2,4}\s*-\s*[0-9A-Za-z]+)\s*[-–:]?\s*(.*)$", re.I | re.S)
+# Without the "POR" prefix, insist on a " - " separator so titles that start
+# with a fiscal year ("2023-24 Survey of ...") aren't read as a POR number.
+OLD_POR_RE = re.compile(r"^\s*([0-9]{2,4}\s*-\s*[0-9]{2,6}[A-Za-z]?)(?:\s+[-–]\s+(.*))?$", re.S)
 # ".../052-23-e/", ".../2003-1032-e.pdf", ".../2003-1032-f.doc"
 LANG_RE = re.compile(r"-([ef])(?:/|\.[a-z0-9]+)?$", re.I)
 FILE_RE = re.compile(r"\.(pdf|docx?|pptx?|xlsx?|rtf|txt|zip|wpd)$", re.I)
@@ -158,8 +162,9 @@ def main() -> int:
             for rep_url, rep_label in links(year_page, year_url):
                 if not rep_url.startswith(folder(year_url)):
                     continue
-                m = POR_RE.match(rep_label)
-                por, title = (m.group(1), m.group(2)) if m else ("", rep_label)
+                m = POR_RE.match(rep_label) or OLD_POR_RE.match(rep_label)
+                por, title = (re.sub(r"\s+", "", m.group(1)), m.group(2) or "") if m else ("", rep_label)
+                title = title.lstrip("-–: ") or rep_label
                 lm = LANG_RE.search(folder(rep_url).rstrip("/"))
                 lang = {"e": "EN", "f": "FR"}.get(lm.group(1).lower(), "") if lm else ""
                 rows.append({

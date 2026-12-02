@@ -33,9 +33,7 @@ dashboard counts **studies** (unique POR numbers) and **listings** (rows) separa
 1. **Turn on GitHub Pages:** *Settings → Pages → Build and deployment → Source:
    Deploy from a branch → `main` / `(root)`*. The dashboard is then at
    `https://<your-user>.github.io/<repo-name>/`.
-2. **Let the workflow push:** *Settings → Actions → General → Workflow
-   permissions → Read and write permissions*.
-3. **Run it once by hand** if you like: *Actions → Update POR reports CSV → Run workflow*.
+2. **Run it once by hand** if you like: *Actions → Update POR reports CSV → Run workflow*.
 
 GitHub pauses scheduled workflows in repositories that have had no activity for
 60 days. The daily data commits count as activity as long as the archive keeps
