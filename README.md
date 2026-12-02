@@ -7,7 +7,13 @@ supplier and budget joined from the PSPC open data set
 [Data Extracts from Annual Reports on Government of Canada Public Opinion Research Activities](https://open.canada.ca/data/en/dataset/543297c5-b7f7-46da-8fcd-7ba03c77b088)
 and from the reports themselves.
 
-The dashboard has keyword search (titles, suppliers, POR numbers and an excerpt
+The dashboard is **bilingual**: an English / Français button switches the whole
+page. Each study is listed once, under its English title in English and its
+French title in French (studies published in only one language show in that
+language, with a link to the other version when there is one). The choice is
+remembered, and French-language browsers open in French.
+
+It has keyword search (titles, suppliers, POR numbers and an excerpt
 of each report), multi-select department and research-firm filters, language and
 year filters, budget totals, and a paged list of reports (5, 10, 20, 50 or 100 per
 page). Filters are kept in the page address, so a filtered view can be shared as a link.
