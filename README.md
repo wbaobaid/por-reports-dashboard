@@ -15,7 +15,7 @@ remembered, and French-language browsers open in French.
 
 It has keyword search (titles, suppliers, POR numbers and an excerpt
 of each report), multi-select department and research-firm filters, a
-year filters, budget totals, and a paged list of reports (5, 10, 20, 50 or 100 per
+year filter, budget totals, and a paged list of reports (5, 10, 20, 50 or 100 per
 page). Filters are kept in the page address, so a filtered view can be shared as a link.
 
 | File | What it does |
