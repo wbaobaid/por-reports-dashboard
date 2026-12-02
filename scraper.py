@@ -183,8 +183,10 @@ def main() -> int:
     def fill(row):
         old = previous.get(row["report_url"])
         if old:
-            for k in ("pdf_url", "html_url", "summary_url", "data_urls", "other_files", "first_seen"):
-                row[k] = old.get(k, "")
+            # keep file links plus anything details.py added (supplier, budget...)
+            for k, v in old.items():
+                if k not in row:
+                    row[k] = v
             return row
         row["first_seen"] = today
         url = row["report_url"]
@@ -213,8 +215,12 @@ def main() -> int:
 
     rows.sort(key=lambda r: (r["department_en"].lower(), r["year"], r["por_number"], r["language"]))
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
+    extra = []  # columns added by details.py
+    for r in previous.values():
+        extra = [k for k in r if k not in FIELDS]
+        break
     with open(args.out, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=FIELDS)
+        w = csv.DictWriter(f, fieldnames=FIELDS + extra, restval="")
         w.writeheader()
         w.writerows(rows)
     print(f"Wrote {len(rows)} rows to {args.out}")

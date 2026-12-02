@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>POR Reports Dashboard</title>
-<meta name="description" content="Government of Canada Public Opinion Research reports archived by Library and Archives Canada, updated daily.">
+<meta name="description" content="Government of Canada Public Opinion Research reports archived by Library and Archives Canada, with suppliers and budgets, updated daily.">
 <style>
   :root {
     color-scheme: light;
     --surface-0: #f6f6f4;
     --surface-1: #ffffff;
+    --surface-2: #f1f1ee;
     --border: #e2e2de;
     --grid: #ececea;
     --text-primary: #191919;
@@ -17,6 +18,7 @@
     --accent: #1b64be;
     --series-1: #257de0;
     --series-1-hover: #1b64be;
+    --mark: #fff0b3;
     --new: #008a17;
   }
   @media (prefers-color-scheme: dark) {
@@ -24,6 +26,7 @@
       color-scheme: dark;
       --surface-0: #111111;
       --surface-1: #191919;
+      --surface-2: #222222;
       --border: #2e2e2e;
       --grid: #262626;
       --text-primary: #efefef;
@@ -31,6 +34,7 @@
       --accent: #6aabf1;
       --series-1: #338ced;
       --series-1-hover: #6aabf1;
+      --mark: #5a4a00;
       --new: #0aac23;
     }
   }
@@ -38,6 +42,7 @@
     color-scheme: dark;
     --surface-0: #111111;
     --surface-1: #191919;
+    --surface-2: #222222;
     --border: #2e2e2e;
     --grid: #262626;
     --text-primary: #efefef;
@@ -45,6 +50,7 @@
     --accent: #6aabf1;
     --series-1: #338ced;
     --series-1-hover: #6aabf1;
+    --mark: #5a4a00;
     --new: #0aac23;
   }
   * { box-sizing: border-box; }
@@ -52,73 +58,122 @@
     margin: 0; background: var(--surface-0); color: var(--text-primary);
     font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
-  .wrap { max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 24px 16px 48px; }
   header h1 { font-size: 24px; margin: 0 0 4px; }
   header p { margin: 0; color: var(--text-secondary); }
-  header a, td a { color: var(--accent); }
+  a { color: var(--accent); }
+  mark { background: var(--mark); color: inherit; border-radius: 2px; padding: 0 1px; }
+
+  /* Filters */
   .filters {
-    display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0;
-    position: sticky; top: 0; z-index: 5; background: var(--surface-0); padding: 8px 0;
+    display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 8px; align-items: stretch;
+    position: sticky; top: 0; z-index: 10; background: var(--surface-0); padding: 8px 0;
   }
-  .filters input, .filters select, .filters button {
+  .filters input[type=search], .filters select, .filters button, .ms-btn {
     font: inherit; color: var(--text-primary); background: var(--surface-1);
     border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; min-height: 38px;
   }
-  .filters input[type=search] { flex: 1 1 260px; }
+  .filters input[type=search] { flex: 1 1 280px; min-width: 0; }
   .filters select { flex: 0 1 auto; min-width: 0; }
-  .filters #dept { flex: 0 1 280px; }
   .filters button { cursor: pointer; }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .search-hint { color: var(--text-secondary); font-size: 12px; margin: 0 0 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 13px;
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 999px; padding: 2px 4px 2px 10px;
+  }
+  .chip button { border: 0; background: none; color: var(--text-secondary); cursor: pointer; font-size: 15px; line-height: 1; padding: 2px 6px; border-radius: 999px; }
+  .chip button:hover { background: var(--surface-2); color: var(--text-primary); }
+
+  /* Multi-select dropdown */
+  .ms { position: relative; flex: 0 1 260px; min-width: 0; }
+  .ms-btn { width: 100%; text-align: left; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .ms-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ms-btn::after { content: "▾"; color: var(--text-secondary); }
+  .ms-panel {
+    position: absolute; top: calc(100% + 4px); left: 0; width: min(380px, calc(100vw - 32px)); z-index: 30;
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px;
+    box-shadow: 0 8px 28px rgba(0,0,0,.18); padding: 8px; display: none;
+  }
+  .ms.open .ms-panel { display: block; }
+  .ms-panel input[type=search] { width: 100%; font: inherit; color: var(--text-primary); background: var(--surface-0); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
+  .ms-actions { display: flex; gap: 12px; margin: 6px 2px; font-size: 13px; }
+  .ms-actions button { border: 0; background: none; color: var(--accent); cursor: pointer; padding: 0; font: inherit; }
+  .ms-list { max-height: 300px; overflow: auto; }
+  .ms-list label { display: flex; gap: 8px; align-items: flex-start; padding: 5px 4px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .ms-list label:hover { background: var(--surface-2); }
+  .ms-list input { margin-top: 3px; flex: none; }
+  .ms-list .n { margin-left: auto; color: var(--text-secondary); font-variant-numeric: tabular-nums; font-size: 12px; padding-left: 8px; }
+
+  /* Tiles & cards */
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
   .tile, .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
   .tile .label { color: var(--text-secondary); font-size: 13px; }
-  .tile .value { font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 2px; }
-  .tile .sub { color: var(--text-secondary); font-size: 12px; }
+  .tile .value { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 2px; line-height: 1.2; }
+  .tile .sub { color: var(--text-secondary); font-size: 12px; margin-top: 2px; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
-  @media (max-width: 820px) { .grid2 { grid-template-columns: 1fr; } }
+  @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
   .card h2 { font-size: 15px; margin: 0 0 2px; }
   .card .hint { color: var(--text-secondary); font-size: 12px; margin: 0 0 10px; }
   .chart { position: relative; width: 100%; }
   .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
   .chart text { fill: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
   .chart .gridline { stroke: var(--grid); stroke-width: 1; }
-  .chart .bar { fill: var(--series-1); cursor: pointer; }
-  .chart .bar:hover, .chart .bar.active { fill: var(--series-1-hover); }
+  .chart .bar { fill: var(--series-1); }
+  .chart .bar.active { fill: var(--series-1-hover); }
+  .chart .row:hover .bar, .chart .col:hover .bar { fill: var(--series-1-hover); }
   .chart .hit { fill: transparent; cursor: pointer; }
   .chart .lbl { fill: var(--text-primary); }
+  .chart .empty { fill: var(--text-secondary); font-size: 13px; }
   .tip {
-    position: fixed; pointer-events: none; z-index: 20; display: none;
+    position: fixed; pointer-events: none; z-index: 40; display: none; max-width: 280px;
     background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border);
     border-radius: 8px; padding: 6px 10px; font-size: 13px; box-shadow: 0 4px 14px rgba(0,0,0,.15);
   }
   .tip b { font-variant-numeric: tabular-nums; }
+
+  /* Table */
   .table-card { margin-top: 12px; }
-  .table-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .table-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .table-head label { color: var(--text-secondary); font-size: 13px; display: flex; gap: 6px; align-items: center; }
+  .table-head select { font: inherit; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 3px 6px; }
   .scroll { overflow-x: auto; margin-top: 8px; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
   th { color: var(--text-secondary); font-weight: 500; font-size: 12px; cursor: pointer; white-space: nowrap; user-select: none; }
+  th.nosort { cursor: default; }
   td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
-  td.files a { margin-right: 8px; white-space: nowrap; }
+  td.money { text-align: right; }
+  th.money { text-align: right; }
+  td.files { min-width: 120px; max-width: 170px; }
+  td.files a { margin-right: 8px; white-space: nowrap; display: inline-block; }
+  td.title { min-width: 300px; }
+  td.dept { min-width: 140px; }
+  td.sup { min-width: 130px; }
+  td .snip { color: var(--text-secondary); font-size: 13px; margin-top: 4px; }
+  td .muted, .muted { color: var(--text-secondary); }
   .badge { display: inline-block; font-size: 11px; border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; color: var(--text-secondary); }
   .badge.new { color: var(--new); border-color: currentColor; }
-  .pager { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 10px; color: var(--text-secondary); font-size: 13px; }
+  .pager { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 10px; color: var(--text-secondary); font-size: 13px; flex-wrap: wrap; }
   .pager button { font: inherit; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
   .pager button:disabled { opacity: .4; cursor: default; }
-  .muted { color: var(--text-secondary); }
   .error { padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-1); }
+  footer { margin-top: 20px; color: var(--text-secondary); font-size: 12px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>Government of Canada Public Opinion Research Reports</h1>
-    <p>Every report in the <a href="https://epe.lac-bac.gc.ca/100/200/301/pwgsc-tpsgc/por-ef/" target="_blank" rel="noopener">Library and Archives Canada archive</a>, refreshed daily.
-      <span id="updated"></span> · <a href="data/por_reports.csv" download>Download CSV</a></p>
+    <p>Reports from the <a href="https://epe.lac-bac.gc.ca/100/200/301/pwgsc-tpsgc/por-ef/" target="_blank" rel="noopener">Library and Archives Canada archive</a>,
+      with suppliers and budgets from <a href="https://open.canada.ca/data/en/dataset/543297c5-b7f7-46da-8fcd-7ba03c77b088" target="_blank" rel="noopener">open.canada.ca</a> and the reports themselves.
+      Refreshed daily. <span id="updated"></span> · <a href="data/por_reports.csv" download>Download CSV</a></p>
   </header>
 
   <div class="filters" role="search">
-    <input type="search" id="q" placeholder="Search titles or POR numbers…" aria-label="Search">
-    <select id="dept" aria-label="Department"><option value="">All departments</option></select>
+    <input type="search" id="q" placeholder="Keywords: e.g. vaccine, housing, &quot;climate change&quot;" aria-label="Keyword search">
+    <div class="ms" id="ms-dept"></div>
+    <div class="ms" id="ms-sup"></div>
     <select id="lang" aria-label="Language">
       <option value="">English &amp; French</option>
       <option value="EN">English only</option>
@@ -128,18 +183,26 @@
     <select id="yto" aria-label="To year"></select>
     <button id="reset" type="button">Reset</button>
   </div>
+  <p class="search-hint" id="search-hint">Searches titles, POR numbers, suppliers and an excerpt of each report. All words must match; use quotes for an exact phrase.</p>
+  <div class="chips" id="chips"></div>
 
-  <div id="app">
-    <p class="muted">Loading data…</p>
-  </div>
+  <div id="app"><p class="muted">Loading data…</p></div>
+
+  <footer>
+    Budgets are contract values: from the PSPC open data where available (fiscal years 2015-16 onward, summed across fiscal years),
+    otherwise as stated in the report. Reports before about 2014 rarely state a value, so totals cover only studies with a known budget.
+    Each study is counted once even though most are listed in both English and French.
+  </footer>
 </div>
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
 const CSV_URL = "data/por_reports.csv";
+const TEXT_URL = "data/search_text.json";
 const NEW_DAYS = 30;
+const PAGE_SIZES = [5, 10, 20, 50, 100];
 
-// --- CSV parsing (handles quotes, commas and newlines inside fields) -------
+// ---------- helpers ----------
 function parseCSV(text) {
   const rows = []; let row = [], field = "", i = 0, q = false;
   while (i < text.length) {
@@ -159,10 +222,14 @@ function parseCSV(text) {
   const head = rows.shift();
   return rows.filter(r => r.length > 1).map(r => Object.fromEntries(head.map((h, j) => [h, r[j] ?? ""])));
 }
-
 const $ = id => document.getElementById(id);
 const fmt = n => n.toLocaleString("en-CA");
+const money = n => "$" + Math.round(n).toLocaleString("en-CA");
+const moneyShort = n => n >= 1e9 ? "$" + (n / 1e9).toFixed(n >= 1e10 ? 0 : 1) + "B"
+  : n >= 1e6 ? "$" + (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + "M"
+  : n >= 1e3 ? "$" + Math.round(n / 1e3) + "K" : "$" + Math.round(n);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fold = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const tip = $("tip");
 function showTip(e, html) {
   tip.innerHTML = html; tip.style.display = "block";
@@ -174,183 +241,342 @@ function showTip(e, html) {
 }
 const hideTip = () => { tip.style.display = "none"; };
 
-let DATA = [], state = { sort: "year", dir: -1, page: 0 };
-const PAGE = 50;
+// ---------- state ----------
+let DATA = [], TEXT = null, DEPTS = {}, SUPS = {}, YMIN = 0, YMAX = 0, BASELINE = "";
+const state = { sort: "year", dir: -1, page: 0, size: 5, depts: new Set(), sups: new Set() };
 
-// A "study" is one POR project; the archive lists an English and a French entry for most.
+// A "study" is one POR project; most are listed once in English and once in French.
 const studyKey = r => r.por_number ? r.department_slug + "|" + r.por_number
   : r.report_url.replace(/-[ef](\/index\.html|\.[a-z0-9]+)?$/i, "");
 
-function filtered() {
-  const q = $("q").value.trim().toLowerCase();
-  const d = $("dept").value, l = $("lang").value;
-  const yf = +$("yfrom").value, yt = +$("yto").value;
+// ---------- keyword search ----------
+function parseQuery(q) {
+  const terms = []; const re = /"([^"]+)"|(\S+)/g; let m;
+  while ((m = re.exec(q))) { const t = fold((m[1] || m[2]).trim()); if (t) terms.push(t); }
+  return terms;
+}
+function rowText(r) {
+  if (r._full === undefined || (TEXT && !r._hasText)) {
+    const ex = TEXT ? (TEXT[r.report_url] || "") : "";
+    r._hasText = !!TEXT;
+    r._excerpt = ex;
+    r._full = fold([r.title, r.por_number, r.supplier, r.department_en, r.department_fr, ex].join(" \u0001 "));
+  }
+  return r._full;
+}
+function snippet(r, terms) {
+  const ex = r._excerpt; if (!ex || !terms.length) return "";
+  const f = fold(ex); let at = -1, len = 0;
+  for (const t of terms) { const i = f.indexOf(t); if (i >= 0 && (at < 0 || i < at)) { at = i; len = t.length; } }
+  if (at < 0) return "";
+  const start = Math.max(0, at - 90), end = Math.min(ex.length, at + len + 140);
+  let s = (start > 0 ? "…" : "") + ex.slice(start, end) + (end < ex.length ? "…" : "");
+  return highlight(s, terms);
+}
+function highlight(s, terms) {
+  if (!terms.length) return esc(s);
+  const f = fold(s); const marks = [];
+  for (const t of terms) { let i = 0; while ((i = f.indexOf(t, i)) >= 0) { marks.push([i, i + t.length]); i += t.length; } }
+  marks.sort((a, b) => a[0] - b[0]);
+  let out = "", pos = 0;
+  for (const [a, b] of marks) { if (a < pos) continue; out += esc(s.slice(pos, a)) + "<mark>" + esc(s.slice(a, b)) + "</mark>"; pos = b; }
+  return out + esc(s.slice(pos));
+}
+
+// ---------- filtering ----------
+function filtered(skip) {
+  const terms = parseQuery($("q").value);
+  const l = $("lang").value, yf = +$("yfrom").value, yt = +$("yto").value;
   return DATA.filter(r =>
-    (!d || r.department_slug === d) &&
+    (skip === "dept" || !state.depts.size || state.depts.has(r.department_slug)) &&
+    (skip === "sup" || !state.sups.size || state.sups.has(r.supplier_group || "(Unknown)")) &&
     (!l || r.language === l) &&
     (!r._y || (r._y >= yf && r._y <= yt)) &&
-    (!q || r._search.includes(q)));
+    (!terms.length || terms.every(t => rowText(r).includes(t))));
+}
+function uniqueStudies(rows) {
+  const m = new Map(); rows.forEach(r => { if (!m.has(r._k)) m.set(r._k, r); }); return [...m.values()];
 }
 
-// --- Charts (hand-built SVG, single series => no legend; title names it) --
-function columnChart(el, items, onPick, active) {
-  const W = 560, H = 220, m = { t: 14, r: 4, b: 24, l: 34 };
-  const iw = W - m.l - m.r, ih = H - m.t - m.b;
-  const max = Math.max(1, ...items.map(d => d.v));
-  const step = niceStep(max), top = Math.ceil(max / step) * step;
-  const bw = iw / items.length, gap = Math.min(2, bw * 0.25);
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Reports per year">`;
-  for (let v = 0; v <= top; v += step) {
-    const y = m.t + ih - (v / top) * ih;
-    s += `<line class="gridline" x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}"/>`;
-    s += `<text x="${m.l - 6}" y="${y + 4}" text-anchor="end">${fmt(v)}</text>`;
-  }
-  const every = Math.ceil(items.length / 10);
-  items.forEach((d, i) => {
-    const x = m.l + i * bw, h = (d.v / top) * ih, y = m.t + ih - h;
-    const w = Math.max(1, bw - gap), r = Math.min(4, w / 2, h);
-    if (h > 0) s += `<path class="bar${active === d.k ? " active" : ""}" d="${roundTop(x + gap / 2, y, w, h, r)}"/>`;
-    s += `<rect class="hit" data-i="${i}" x="${x}" y="${m.t}" width="${bw}" height="${ih}"/>`;
-    if (i % every === 0) s += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${d.k}</text>`;
-  });
-  s += `</svg>`;
-  el.innerHTML = s;
-  el.querySelectorAll(".hit").forEach(h => {
-    const d = items[+h.dataset.i];
-    h.addEventListener("mousemove", e => showTip(e, `${d.k}<br><b>${fmt(d.v)}</b> studies`));
-    h.addEventListener("mouseleave", hideTip);
-    h.addEventListener("click", () => onPick(d.k));
-  });
+// ---------- multi-select ----------
+function multiSelect(el, { label, plural, all, getOptions, selected, onChange }) {
+  el.innerHTML = `<button type="button" class="ms-btn" aria-haspopup="true" aria-expanded="false"><span></span></button>
+    <div class="ms-panel" role="dialog" aria-label="${esc(label)}">
+      <input type="search" placeholder="Find a ${esc(label.toLowerCase())}…" aria-label="Find a ${esc(label.toLowerCase())}">
+      <div class="ms-actions"><button type="button" data-a="all">Select shown</button><button type="button" data-a="none">Clear</button></div>
+      <div class="ms-list"></div>
+    </div>`;
+  const btn = el.querySelector(".ms-btn"), find = el.querySelector("input"), list = el.querySelector(".ms-list");
+  const draw = () => {
+    const f = fold(find.value.trim());
+    const opts = getOptions().filter(o => !f || fold(o.label).includes(f));
+    list.innerHTML = opts.map(o => `<label><input type="checkbox" value="${esc(o.value)}" ${selected.has(o.value) ? "checked" : ""}>
+      <span>${esc(o.label)}</span><span class="n">${fmt(o.n)}</span></label>`).join("") || `<p class="muted" style="margin:6px 4px">No matches</p>`;
+  };
+  const sync = () => {
+    btn.querySelector("span").textContent = !selected.size ? all
+      : selected.size === 1 ? (getOptions().find(o => o.value === [...selected][0])?.label || [...selected][0])
+      : `${selected.size} ${plural}`;
+  };
+  btn.onclick = () => {
+    const open = !el.classList.contains("open");
+    document.querySelectorAll(".ms.open").forEach(m => { m.classList.remove("open"); m.querySelector(".ms-btn").setAttribute("aria-expanded", "false"); });
+    if (open) { el.classList.add("open"); btn.setAttribute("aria-expanded", "true"); find.value = ""; draw(); find.focus(); }
+  };
+  find.oninput = draw;
+  list.onchange = e => {
+    const v = e.target.value; e.target.checked ? selected.add(v) : selected.delete(v);
+    sync(); onChange();
+  };
+  el.querySelector(".ms-actions").onclick = e => {
+    const a = e.target.dataset.a; if (!a) return;
+    if (a === "none") selected.clear();
+    else list.querySelectorAll("input").forEach(i => selected.add(i.value));
+    draw(); sync(); onChange();
+  };
+  el.addEventListener("keydown", e => { if (e.key === "Escape") { el.classList.remove("open"); btn.focus(); } });
+  return { sync, draw };
 }
+document.addEventListener("click", e => {
+  document.querySelectorAll(".ms.open").forEach(m => { if (!m.contains(e.target)) { m.classList.remove("open"); m.querySelector(".ms-btn").setAttribute("aria-expanded", "false"); } });
+});
 
-function barList(el, items, onPick, active) {
-  const W = 560, rowH = 24, m = { l: 210, r: 46 };
-  const H = items.length * rowH + 4;
-  const max = Math.max(1, ...items.map(d => d.v));
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Studies by department">`;
-  items.forEach((d, i) => {
-    const y = i * rowH + 3, w = (d.v / max) * (W - m.l - m.r), h = rowH - 8;
-    const name = d.label.length > 34 ? d.label.slice(0, 33) + "…" : d.label;
-    s += `<text class="lbl" x="${m.l - 8}" y="${y + h - 4}" text-anchor="end">${esc(name)}</text>`;
-    s += `<path class="bar${active === d.k ? " active" : ""}" d="${roundRight(m.l, y, Math.max(w, 1), h, Math.min(4, h / 2, w))}"/>`;
-    s += `<text x="${m.l + w + 6}" y="${y + h - 4}">${fmt(d.v)}</text>`;
-    s += `<rect class="hit" data-i="${i}" x="0" y="${i * rowH}" width="${W}" height="${rowH}"/>`;
-  });
-  s += `</svg>`;
-  el.innerHTML = s;
-  el.querySelectorAll(".hit").forEach(h => {
-    const d = items[+h.dataset.i];
-    h.addEventListener("mousemove", e => showTip(e, `${esc(d.label)}<br><b>${fmt(d.v)}</b> studies`));
-    h.addEventListener("mouseleave", hideTip);
-    h.addEventListener("click", () => onPick(d.k));
-  });
-}
-
+// ---------- charts (single series each, so no legend; the title names it) ----------
 function niceStep(max) {
-  const raw = max / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / p;
+  const raw = max / 4, p = Math.pow(10, Math.floor(Math.log10(raw || 1))), n = raw / p;
   return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
 }
 const roundTop = (x, y, w, h, r) => `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
 const roundRight = (x, y, w, h, r) => `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`;
 
-// --- Render ---------------------------------------------------------------
+function columnChart(el, items, { fmtAxis, tipHtml, onPick, active, label }) {
+  const W = 560, H = 220, m = { t: 14, r: 4, b: 24, l: 46 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const max = Math.max(...items.map(d => d.v), 0);
+  if (!items.length || max === 0) { el.innerHTML = `<svg viewBox="0 0 ${W} 60"><text class="empty" x="${W / 2}" y="34" text-anchor="middle">No data for these filters</text></svg>`; return; }
+  const step = niceStep(max), top = Math.ceil(max / step) * step;
+  const bw = iw / items.length, gap = Math.min(2, bw * 0.25);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">`;
+  for (let v = 0; v <= top + 1e-9; v += step) {
+    const y = m.t + ih - (v / top) * ih;
+    s += `<line class="gridline" x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}"/><text x="${m.l - 6}" y="${y + 4}" text-anchor="end">${fmtAxis(v)}</text>`;
+  }
+  const every = Math.ceil(items.length / 10);
+  items.forEach((d, i) => {
+    const x = m.l + i * bw, h = (d.v / top) * ih, y = m.t + ih - h, w = Math.max(1, bw - gap), r = Math.min(4, w / 2, h);
+    s += `<g class="col">`;
+    if (h > 0) s += `<path class="bar${active === d.k ? " active" : ""}" d="${roundTop(x + gap / 2, y, w, h, r)}"/>`;
+    s += `<rect class="hit" data-i="${i}" x="${x}" y="${m.t}" width="${bw}" height="${ih}"/></g>`;
+    if (i % every === 0) s += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${d.k}</text>`;
+  });
+  el.innerHTML = s + `</svg>`;
+  el.querySelectorAll(".hit").forEach(h => {
+    const d = items[+h.dataset.i];
+    h.addEventListener("mousemove", e => showTip(e, tipHtml(d)));
+    h.addEventListener("mouseleave", hideTip);
+    if (onPick) h.addEventListener("click", () => { hideTip(); onPick(d.k); });
+  });
+}
+
+function barList(el, items, { fmtVal, tipHtml, onPick, isActive, label }) {
+  const W = 560, rowH = 24, m = { l: 210, r: 56 };
+  if (!items.length) { el.innerHTML = `<svg viewBox="0 0 ${W} 60"><text class="empty" x="${W / 2}" y="34" text-anchor="middle">No data for these filters</text></svg>`; return; }
+  const H = items.length * rowH + 4, max = Math.max(1e-9, ...items.map(d => d.v));
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">`;
+  items.forEach((d, i) => {
+    const y = i * rowH + 3, w = (d.v / max) * (W - m.l - m.r), h = rowH - 8;
+    const name = d.label.length > 34 ? d.label.slice(0, 33) + "…" : d.label;
+    s += `<g class="row"><text class="lbl" x="${m.l - 8}" y="${y + h - 4}" text-anchor="end">${esc(name)}</text>`;
+    s += `<path class="bar${isActive(d.k) ? " active" : ""}" d="${roundRight(m.l, y, Math.max(w, 1), h, Math.min(4, h / 2, Math.max(w, 1)))}"/>`;
+    s += `<text x="${m.l + w + 6}" y="${y + h - 4}">${fmtVal(d.v)}</text>`;
+    s += `<rect class="hit" data-i="${i}" x="0" y="${i * rowH}" width="${W}" height="${rowH}"/></g>`;
+  });
+  el.innerHTML = s + `</svg>`;
+  el.querySelectorAll(".hit").forEach(h => {
+    const d = items[+h.dataset.i];
+    h.addEventListener("mousemove", e => showTip(e, tipHtml(d)));
+    h.addEventListener("mouseleave", hideTip);
+    h.addEventListener("click", () => { hideTip(); onPick(d.k); });
+  });
+}
+
+// ---------- render ----------
+let msDept, msSup;
+function toggle(set, k) { set.has(k) ? set.delete(k) : set.add(k); }
+
+function renderChips() {
+  const chips = [
+    ...[...state.depts].map(k => ({ t: DEPTS[k] || k, x: () => state.depts.delete(k) })),
+    ...[...state.sups].map(k => ({ t: k, x: () => state.sups.delete(k) })),
+  ];
+  $("chips").innerHTML = chips.map((c, i) => `<span class="chip">${esc(c.t)}<button type="button" data-i="${i}" aria-label="Remove ${esc(c.t)}">×</button></span>`).join("");
+  $("chips").querySelectorAll("button").forEach(b => b.onclick = () => { chips[+b.dataset.i].x(); update(); });
+}
+
+function update() { state.page = 0; msDept.sync(); msSup.sync(); renderChips(); render(); writeHash(); }
+
 function render() {
+  const terms = parseQuery($("q").value);
   const rows = filtered();
-  const studies = new Map();
-  rows.forEach(r => { if (!studies.has(r._k)) studies.set(r._k, r); });
-  const st = [...studies.values()];
+  const st = uniqueStudies(rows);
+  const withBudget = st.filter(r => r._b > 0);
+  const totalBudget = withBudget.reduce((a, r) => a + r._b, 0);
+  const sortedB = withBudget.map(r => r._b).sort((a, b) => a - b);
+  const median = sortedB.length ? sortedB[Math.floor(sortedB.length / 2)] : 0;
   const depts = new Set(st.map(r => r.department_slug));
   const years = st.map(r => r._y).filter(Boolean);
   const cutoff = new Date(Date.now() - NEW_DAYS * 864e5).toISOString().slice(0, 10);
   const newCount = st.filter(r => r.first_seen >= cutoff && r.first_seen > BASELINE).length;
-  const withPdf = rows.filter(r => r.pdf_url).length;
+  const firms = new Set(st.map(r => r.supplier_group).filter(Boolean));
 
   $("app").innerHTML = `
     <div class="tiles">
-      <div class="tile"><div class="label">Studies</div><div class="value">${fmt(st.length)}</div><div class="sub">unique POR projects</div></div>
-      <div class="tile"><div class="label">Report listings</div><div class="value">${fmt(rows.length)}</div><div class="sub">English + French entries</div></div>
-      <div class="tile"><div class="label">Departments</div><div class="value">${fmt(depts.size)}</div><div class="sub">with at least one study</div></div>
+      <div class="tile"><div class="label">Studies</div><div class="value">${fmt(st.length)}</div><div class="sub">${fmt(rows.length)} English + French listings</div></div>
+      <div class="tile"><div class="label">Known budget, total</div><div class="value">${moneyShort(totalBudget)}</div><div class="sub">${fmt(withBudget.length)} of ${fmt(st.length)} studies have a budget</div></div>
+      <div class="tile"><div class="label">Median budget</div><div class="value">${median ? money(median) : "—"}</div><div class="sub">per study with a known budget</div></div>
+      <div class="tile"><div class="label">Departments</div><div class="value">${fmt(depts.size)}</div><div class="sub">${fmt(firms.size)} research firms</div></div>
       <div class="tile"><div class="label">Years covered</div><div class="value">${years.length ? Math.min(...years) + "–" + Math.max(...years) : "—"}</div><div class="sub">by archive year folder</div></div>
-      <div class="tile"><div class="label">Added in last ${NEW_DAYS} days</div><div class="value">${fmt(newCount)}</div><div class="sub">${BASELINE ? "since tracking began " + BASELINE : "studies"}</div></div>
-      <div class="tile"><div class="label">PDF available</div><div class="value">${rows.length ? Math.round(100 * withPdf / rows.length) : 0}%</div><div class="sub">of listings</div></div>
+      <div class="tile"><div class="label">Added in last ${NEW_DAYS} days</div><div class="value">${fmt(newCount)}</div><div class="sub">${BASELINE ? "tracking since " + BASELINE : "studies"}</div></div>
     </div>
     <div class="grid2">
-      <div class="card"><h2>Studies per year</h2><p class="hint">Click a bar to filter to that year.</p><div class="chart" id="c-year"></div></div>
-      <div class="card"><h2>Top departments by studies</h2><p class="hint">Click a bar to filter to that department.</p><div class="chart" id="c-dept"></div></div>
+      <div class="card"><h2>Studies per year</h2><p class="hint">Click a bar to show only that year; click again to show all.</p><div class="chart" id="c-year"></div></div>
+      <div class="card"><h2>Known budget per year</h2><p class="hint">Contract values of studies with a known budget.</p><div class="chart" id="c-budget"></div></div>
+      <div class="card"><h2>Top departments by studies</h2><p class="hint">Click to add or remove a department from the filter.</p><div class="chart" id="c-dept"></div></div>
+      <div class="card"><h2>Top research firms by studies</h2><p class="hint">Click to add or remove a firm from the filter.</p><div class="chart" id="c-sup"></div></div>
     </div>
     <div class="card table-card">
-      <div class="table-head"><h2>Reports</h2><span class="muted" id="count"></span></div>
+      <div class="table-head"><h2>Reports <span class="muted" id="count"></span></h2>
+        <label>Reports per page <select id="size">${PAGE_SIZES.map(n => `<option ${n === state.size ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>
       <div class="scroll"><table>
         <thead><tr>
           <th data-s="year">Year</th><th data-s="por_number">POR #</th><th data-s="title">Title</th>
-          <th data-s="department_en">Department</th><th data-s="language">Lang</th><th>Files</th>
+          <th data-s="department_en">Department</th><th data-s="supplier">Supplier</th><th data-s="_b" class="money">Budget</th>
+          <th data-s="language">Lang</th><th class="nosort">Files</th>
         </tr></thead>
         <tbody id="tb"></tbody>
       </table></div>
       <div class="pager"><button id="prev">Previous</button><span id="pg"></span><button id="next">Next</button></div>
     </div>`;
 
-  // Year chart: every year in range, zero-filled
-  const yf = +$("yfrom").value, yt = +$("yto").value, byYear = {};
-  st.forEach(r => { if (r._y) byYear[r._y] = (byYear[r._y] || 0) + 1; });
-  const yItems = [];
-  for (let y = yf; y <= yt; y++) yItems.push({ k: y, v: byYear[y] || 0 });
-  const singleYear = yf === yt ? yf : null;
-  columnChart($("c-year"), yItems, y => {
-    if (singleYear === y) { $("yfrom").value = YMIN; $("yto").value = YMAX; }
-    else { $("yfrom").value = y; $("yto").value = y; }
-    state.page = 0; render();
-  }, singleYear);
+  // Year charts: every year in range, zero-filled
+  const yf = +$("yfrom").value, yt = +$("yto").value, byYear = {}, budYear = {};
+  st.forEach(r => { if (r._y) { byYear[r._y] = (byYear[r._y] || 0) + 1; if (r._b > 0) budYear[r._y] = (budYear[r._y] || 0) + r._b; } });
+  const single = yf === yt ? yf : null;
+  const pickYear = y => {
+    if (single === y) { $("yfrom").value = YMIN; $("yto").value = YMAX; } else { $("yfrom").value = y; $("yto").value = y; }
+    update();
+  };
+  const yItems = [], bItems = [];
+  for (let y = yf; y <= yt; y++) { yItems.push({ k: y, v: byYear[y] || 0 }); bItems.push({ k: y, v: budYear[y] || 0 }); }
+  columnChart($("c-year"), yItems, { label: "Studies per year", fmtAxis: fmt, active: single, onPick: pickYear,
+    tipHtml: d => `${d.k}<br><b>${fmt(d.v)}</b> studies` });
+  const studiesWithBudget = {}; st.forEach(r => { if (r._y && r._b > 0) studiesWithBudget[r._y] = (studiesWithBudget[r._y] || 0) + 1; });
+  columnChart($("c-budget"), bItems, { label: "Known budget per year", fmtAxis: moneyShort, active: single, onPick: pickYear,
+    tipHtml: d => `${d.k}<br><b>${money(d.v)}</b><br>${fmt(studiesWithBudget[d.k] || 0)} of ${fmt(byYear[d.k] || 0)} studies have a budget` });
 
-  const byDept = {};
-  st.forEach(r => { byDept[r.department_slug] = (byDept[r.department_slug] || 0) + 1; });
-  const dItems = Object.entries(byDept).sort((a, b) => b[1] - a[1]).slice(0, 12)
-    .map(([k, v]) => ({ k, v, label: DEPTS[k] }));
-  barList($("c-dept"), dItems, k => {
-    $("dept").value = $("dept").value === k ? "" : k; state.page = 0; render();
-  }, $("dept").value);
+  // Department & firm charts ignore their own filter so you can see the alternatives
+  const deptSt = uniqueStudies(filtered("dept")), supSt = uniqueStudies(filtered("sup"));
+  const count = (arr, key) => { const o = {}; arr.forEach(r => { const k = key(r); if (k) o[k] = (o[k] || 0) + 1; }); return o; };
+  const top = (o, labeler) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => ({ k, v, label: labeler(k) }));
+  const sumBy = (arr, key, k) => arr.filter(r => key(r) === k && r._b > 0).reduce((a, r) => a + r._b, 0);
+  barList($("c-dept"), top(count(deptSt, r => r.department_slug), k => DEPTS[k] || k), {
+    label: "Top departments by studies", fmtVal: fmt, isActive: k => state.depts.has(k),
+    tipHtml: d => `${esc(d.label)}<br><b>${fmt(d.v)}</b> studies · ${money(sumBy(deptSt, r => r.department_slug, d.k))} known budget`,
+    onPick: k => { toggle(state.depts, k); update(); } });
+  barList($("c-sup"), top(count(supSt, r => r.supplier_group), k => k), {
+    label: "Top research firms by studies", fmtVal: fmt, isActive: k => state.sups.has(k),
+    tipHtml: d => `${esc(d.label)}<br><b>${fmt(d.v)}</b> studies · ${money(sumBy(supSt, r => r.supplier_group, d.k))} known budget`,
+    onPick: k => { toggle(state.sups, k); update(); } });
 
   // Table
   const key = state.sort, dir = state.dir;
+  const val = (r, k) => k === "year" ? (r._y || 0) : k === "_b" ? (r._b || 0) : (r[k] || "").toLowerCase();
   rows.sort((a, b) => {
-    const va = key === "year" ? (a._y || 0) : (a[key] || "").toLowerCase();
-    const vb = key === "year" ? (b._y || 0) : (b[key] || "").toLowerCase();
+    const va = val(a, key), vb = val(b, key);
+    if (key !== "year" && key !== "_b" && (!va || !vb) && va !== vb) return va ? -1 : 1; // blanks last
     return (va < vb ? -1 : va > vb ? 1 : 0) * dir || (a.por_number < b.por_number ? 1 : -1);
   });
-  const pages = Math.max(1, Math.ceil(rows.length / PAGE));
+  const pages = Math.max(1, Math.ceil(rows.length / state.size));
   state.page = Math.min(state.page, pages - 1);
-  const slice = rows.slice(state.page * PAGE, (state.page + 1) * PAGE);
+  const slice = rows.slice(state.page * state.size, (state.page + 1) * state.size);
+  const link = (u, t) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
+  // One data link, or "Data (n)" pointing at the report page when there are several
+  const dataLinks = r => {
+    const data = r.data_urls ? r.data_urls.split(" | ") : [];
+    const other = r.other_files ? r.other_files.split(" | ").filter(u => /\.(docx?|pptx?|rtf|wpd|xlsm?)$/i.test(u)) : [];
+    const out = [];
+    if (data.length === 1) out.push(link(data[0], "Data"));
+    else if (data.length > 1) out.push(link(r.report_url, `Data (${data.length})`));
+    if (!r.pdf_url && !r.html_url && other.length) out.push(link(other[0], esc(other[0].split(".").pop().toUpperCase())));
+    else if (other.length === 1) out.push(link(other[0], esc(other[0].split(".").pop().toUpperCase())));
+    else if (other.length > 1) out.push(link(r.report_url, `Files (${other.length})`));
+    return out;
+  };
   $("tb").innerHTML = slice.map(r => {
+    rowText(r);
     const files = [
-      r.pdf_url && `<a href="${esc(r.pdf_url)}" target="_blank" rel="noopener">PDF</a>`,
-      r.html_url && `<a href="${esc(r.html_url)}" target="_blank" rel="noopener">HTML</a>`,
-      r.summary_url && `<a href="${esc(r.summary_url)}" target="_blank" rel="noopener">Summary</a>`,
-      ...(r.data_urls ? r.data_urls.split(" | ").map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">Data${i ? " " + (i + 1) : ""}</a>`) : []),
-      ...(r.other_files ? r.other_files.split(" | ").map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.split(".").pop().toUpperCase())}</a>`) : []),
+      r.pdf_url && link(r.pdf_url, "PDF"), r.html_url && link(r.html_url, "HTML"), r.summary_url && link(r.summary_url, "Summary"),
+      ...dataLinks(r),
     ].filter(Boolean).join("");
     const isNew = BASELINE && r.first_seen > BASELINE && r.first_seen >= cutoff;
+    const snip = snippet(r, terms);
+    const budget = r._b > 0 ? `${money(r._b)}${r.budget_source === "report" ? '<div class="muted" style="font-size:11px">from report</div>' : ""}` : '<span class="muted">—</span>';
     return `<tr>
       <td class="num">${esc(r.year)}</td>
-      <td class="num">${esc(r.por_number || "—")}</td>
-      <td><a href="${esc(r.report_url)}" target="_blank" rel="noopener">${esc(r.title)}</a> ${isNew ? '<span class="badge new">New</span>' : ""}</td>
-      <td>${esc(r.department_en)}</td>
+      <td class="num">${highlight(r.por_number || "—", terms)}</td>
+      <td class="title">${link(r.report_url, highlight(r.title, terms))} ${isNew ? '<span class="badge new">New</span>' : ""}${snip ? `<div class="snip">${snip}</div>` : ""}</td>
+      <td class="dept">${esc(r.department_en)}</td>
+      <td class="sup">${r.supplier ? highlight(r.supplier, terms) : '<span class="muted">—</span>'}</td>
+      <td class="num money">${budget}</td>
       <td>${r.language ? `<span class="badge">${r.language}</span>` : ""}</td>
       <td class="files">${files}</td></tr>`;
-  }).join("") || `<tr><td colspan="6" class="muted">No reports match these filters.</td></tr>`;
-  $("count").textContent = `${fmt(rows.length)} listings`;
-  $("pg").textContent = `Page ${state.page + 1} of ${pages}`;
+  }).join("") || `<tr><td colspan="8" class="muted">No reports match these filters.</td></tr>`;
+  $("count").textContent = `· ${fmt(rows.length)} listings`;
+  $("pg").textContent = `Page ${fmt(state.page + 1)} of ${fmt(pages)}`;
   $("prev").disabled = state.page === 0;
   $("next").disabled = state.page >= pages - 1;
   $("prev").onclick = () => { state.page--; render(); };
   $("next").onclick = () => { state.page++; render(); };
+  $("size").onchange = e => { state.size = +e.target.value; state.page = 0; render(); writeHash(); };
   document.querySelectorAll("th[data-s]").forEach(th => {
     const s = th.dataset.s;
     th.textContent = th.textContent.replace(/ [▲▼]$/, "") + (s === key ? (dir > 0 ? " ▲" : " ▼") : "");
-    th.onclick = () => { state.dir = state.sort === s ? -state.dir : (s === "year" ? -1 : 1); state.sort = s; render(); };
+    th.onclick = () => { state.dir = state.sort === s ? -state.dir : (s === "year" || s === "_b" ? -1 : 1); state.sort = s; render(); };
   });
 }
 
-let DEPTS = {}, YMIN = 0, YMAX = 0, BASELINE = "";
+// ---------- shareable URL (#q=...&dept=a,b&sup=...) ----------
+function writeHash() {
+  const p = new URLSearchParams();
+  if ($("q").value.trim()) p.set("q", $("q").value.trim());
+  if (state.depts.size) p.set("dept", [...state.depts].join(","));
+  if (state.sups.size) p.set("sup", [...state.sups].join("|"));
+  if ($("lang").value) p.set("lang", $("lang").value);
+  if (+$("yfrom").value !== YMIN) p.set("from", $("yfrom").value);
+  if (+$("yto").value !== YMAX) p.set("to", $("yto").value);
+  if (state.size !== 5) p.set("n", state.size);
+  const h = p.toString();
+  history.replaceState(null, "", h ? "#" + h : location.pathname + location.search);
+}
+function readHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  $("q").value = p.get("q") || "";
+  (p.get("dept") || "").split(",").filter(k => DEPTS[k]).forEach(k => state.depts.add(k));
+  (p.get("sup") || "").split("|").filter(k => SUPS[k]).forEach(k => state.sups.add(k));
+  if (["EN", "FR"].includes(p.get("lang"))) $("lang").value = p.get("lang");
+  if (+p.get("from") >= YMIN && +p.get("from") <= YMAX) $("yfrom").value = p.get("from");
+  if (+p.get("to") >= YMIN && +p.get("to") <= YMAX) $("yto").value = p.get("to");
+  if (PAGE_SIZES.includes(+p.get("n"))) state.size = +p.get("n");
+}
+
+// ---------- start ----------
+async function loadText() {
+  if (TEXT) return;
+  try {
+    const res = await fetch(TEXT_URL, { cache: "no-cache" });
+    if (res.ok) { TEXT = await res.json(); $("search-hint").textContent = $("search-hint").textContent.replace(" (report excerpts loading…)", ""); render(); }
+  } catch (e) { /* keyword search still works on titles, suppliers and POR numbers */ }
+}
 
 async function init() {
   try {
@@ -358,7 +584,7 @@ async function init() {
     if (!res.ok) throw new Error(res.status + " " + res.statusText);
     const lm = res.headers.get("last-modified");
     DATA = parseCSV(await res.text());
-    if (lm) $("updated").textContent = "Data updated " + new Date(lm).toLocaleDateString("en-CA", { year: "numeric", month: "long", day: "numeric" });
+    if (lm) $("updated").textContent = "Data updated " + new Date(lm).toLocaleDateString("en-CA", { year: "numeric", month: "long", day: "numeric" }) + ".";
   } catch (e) {
     $("app").innerHTML = `<div class="error">Couldn't load <code>${CSV_URL}</code> (${esc(e.message)}). If you opened this file directly from disk, serve the folder instead, e.g. <code>python -m http.server</code>.</div>`;
     return;
@@ -368,28 +594,41 @@ async function init() {
   DATA.forEach(r => {
     r._y = parseInt(r.year, 10) || 0;
     r._k = studyKey(r);
-    r._search = (r.title + " " + r.por_number + " " + r.department_en + " " + r.department_fr).toLowerCase();
+    r._b = parseFloat(r.budget) || 0;
     DEPTS[r.department_slug] = r.department_en;
+    SUPS[r.supplier_group || "(Unknown)"] = 1;
   });
-  Object.entries(DEPTS).sort((a, b) => a[1].localeCompare(b[1])).forEach(([k, v]) => $("dept").add(new Option(v, k)));
   const ys = DATA.map(r => r._y).filter(Boolean);
   YMIN = Math.min(...ys); YMAX = Math.max(...ys);
   for (let y = YMIN; y <= YMAX; y++) { $("yfrom").add(new Option("From " + y, y)); $("yto").add(new Option("To " + y, y)); }
   $("yfrom").value = YMIN; $("yto").value = YMAX;
 
+  const optionsFor = (skip, key, labeler) => () => {
+    const st = uniqueStudies(filtered(skip)), n = {};
+    st.forEach(r => { const k = key(r); n[k] = (n[k] || 0) + 1; });
+    const all = skip === "dept" ? Object.keys(DEPTS) : Object.keys(SUPS);
+    return all.map(k => ({ value: k, label: labeler(k), n: n[k] || 0 }))
+      .sort((a, b) => (b.n > 0) - (a.n > 0) || a.label.localeCompare(b.label));
+  };
+  msDept = multiSelect($("ms-dept"), { label: "Department", plural: "departments", all: "All departments",
+    selected: state.depts, onChange: update, getOptions: optionsFor("dept", r => r.department_slug, k => DEPTS[k]) });
+  msSup = multiSelect($("ms-sup"), { label: "Research firm", plural: "firms", all: "All research firms",
+    selected: state.sups, onChange: update, getOptions: optionsFor("sup", r => r.supplier_group || "(Unknown)", k => k) });
+
+  readHash();
   let t;
-  $("q").addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { state.page = 0; render(); }, 150); });
-  ["dept", "lang", "yfrom", "yto"].forEach(id => $(id).addEventListener("change", () => {
-    if (+$("yfrom").value > +$("yto").value) {
-      if (id === "yfrom") $("yto").value = $("yfrom").value; else $("yfrom").value = $("yto").value;
-    }
-    state.page = 0; render();
+  $("q").addEventListener("input", () => { clearTimeout(t); t = setTimeout(update, 200); if (!TEXT) loadText(); });
+  ["lang", "yfrom", "yto"].forEach(id => $(id).addEventListener("change", () => {
+    if (+$("yfrom").value > +$("yto").value) { if (id === "yfrom") $("yto").value = $("yfrom").value; else $("yfrom").value = $("yto").value; }
+    update();
   }));
   $("reset").onclick = () => {
-    $("q").value = ""; $("dept").value = ""; $("lang").value = "";
-    $("yfrom").value = YMIN; $("yto").value = YMAX; state.page = 0; render();
+    $("q").value = ""; state.depts.clear(); state.sups.clear(); $("lang").value = "";
+    $("yfrom").value = YMIN; $("yto").value = YMAX; update();
   };
-  render();
+  if (!TEXT) $("search-hint").textContent += " (report excerpts loading…)";
+  update();
+  loadText(); // fetch the search text in the background
 }
 init();
 </script>

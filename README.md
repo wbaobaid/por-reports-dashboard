@@ -1,15 +1,25 @@
 # POR Reports Dashboard
 
 A daily-updated CSV and dashboard of every **Government of Canada Public Opinion
-Research (POR) report** in the Library and Archives Canada archive:
-<https://epe.lac-bac.gc.ca/100/200/301/pwgsc-tpsgc/por-ef/>
+Research (POR) report** in the Library and Archives Canada archive
+(<https://epe.lac-bac.gc.ca/100/200/301/pwgsc-tpsgc/por-ef/>), with each study's
+supplier and budget joined from the PSPC open data set
+[Data Extracts from Annual Reports on Government of Canada Public Opinion Research Activities](https://open.canada.ca/data/en/dataset/543297c5-b7f7-46da-8fcd-7ba03c77b088)
+and from the reports themselves.
+
+The dashboard has keyword search (titles, suppliers, POR numbers and an excerpt
+of each report), multi-select department and research-firm filters, language and
+year filters, budget totals, and a paged list of reports (5, 10, 20, 50 or 100 per
+page). Filters are kept in the page address, so a filtered view can be shared as a link.
 
 | File | What it does |
 |---|---|
 | `scraper.py` | Crawls the archive (departments, then years, then reports) and writes `data/por_reports.csv` |
-| `.github/workflows/update-data.yml` | Runs the scraper every day at 09:17 UTC and commits the CSV when it changes |
+| `details.py` | Adds supplier, budget and contract number to the CSV (open data + report files) and writes `data/search_text.json` |
+| `.github/workflows/update-data.yml` | Runs both scripts every day at 09:17 UTC and commits the data when it changes |
 | `index.html` | The dashboard. It reads `data/por_reports.csv` from the same site, so it shows the new data after each daily run |
 | `data/por_reports.csv` | The data |
+| `data/search_text.json` | About 1,200 characters of each report (its executive summary where one is found), for keyword search |
 
 ## CSV columns
 
@@ -24,6 +34,16 @@ Research (POR) report** in the Library and Archives Canada archive:
 | `pdf_url`, `html_url`, `summary_url` | Direct links to the report files, when they exist |
 | `data_urls`, `other_files` | Data tables (CSV/Excel) and other files such as Word documents, separated by ` \| ` |
 | `first_seen` | Date the scraper first found the report. The first run stamps every row with the same date; later dates mark new reports |
+| `supplier` | Research firm. From the open data when the study is in it, otherwise from the report ("Supplier name", "Prepared by") |
+| `supplier_group` | The firm under one name across years, e.g. `Ipsos-Reid Corporation` and `Ipsos Limited Partnership` → `Ipsos` |
+| `budget` | Contract value in dollars. Open data value (summed over fiscal years) when available, otherwise the value stated in the report |
+| `budget_source` | `open data` or `report` |
+| `contract_number`, `fiscal_year` | From the report and the open data |
+| `doc_supplier`, `doc_contract_value`, `details_checked` | What was read from the report file, and when (so each file is read only once) |
+
+**About budgets:** the open data covers fiscal years 2015-16 onward. Reports
+began stating their contract value around 2014, so most older studies have no
+known budget, and totals cover only the studies that do.
 
 Most studies are listed twice, once in English and once in French. The
 dashboard counts **studies** (unique POR numbers) and **listings** (rows) separately.
@@ -44,11 +64,13 @@ changing. If the workflow does get paused, re-enable it from the Actions tab.
 ```bash
 pip install -r requirements.txt
 python scraper.py                    # full crawl, ~5,000 reports
+python details.py                    # suppliers, budgets, search text (first run reads ~5,000 files)
 python -m http.server 8000           # then open http://localhost:8000
 ```
 
-The first run fetches every report page. After that, only new reports are
-fetched in full, because report pages don't change. If a crawl finds far fewer
+The first run fetches every report page and file. After that, only new reports are
+fetched in full, because report pages don't change. The open data is downloaded
+again every run, so budget and supplier updates there flow through. If a crawl finds far fewer
 reports than the previous CSV (for example, during a site outage), the scraper
 keeps the old file and exits with an error rather than overwriting the data.
 

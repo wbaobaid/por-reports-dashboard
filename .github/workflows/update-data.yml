@@ -23,14 +23,21 @@ jobs:
         with:
           python-version: "3.12"
 
-      - run: pip install -r requirements.txt
+      - name: Install tools
+        run: |
+          pip install -r requirements.txt
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends antiword
 
       - name: Crawl the archive
         run: python scraper.py --out data/por_reports.csv
 
+      - name: Add suppliers, budgets and search text
+        run: python details.py
+
       - name: Commit the CSV if it changed
         run: |
-          if git diff --quiet -- data/; then
+          if [ -z "$(git status --porcelain -- data/)" ]; then
             echo "No changes."
             exit 0
           fi
