@@ -222,8 +222,8 @@ const T = {
     reset: "Reset", remove: x => "Remove " + x, unknown: "(Unknown)",
     studies: "Studies", studiesSub: "research projects",
     budgetTotal: "Known budget, total", budgetSub: (a, b) => `${a} of ${b} studies have a budget`,
-    median: "Median budget", medianSub: "per study with a known budget",
-    deptsTile: "Departments", firmsSub: n => `${n} research firms`,
+    firmsTile: "Research firms", firmsSub: n => `named on ${n} studies`,
+    deptsTile: "Departments", deptsSub: "that commissioned studies",
     years: "Years covered", yearsSub: "by archive year folder",
     added: n => `Added in last ${n} days`, tracking: d => "tracking since " + d,
     cYear: "Studies per year", cYearHint: "Click a bar to show only that year; click again to show all.",
@@ -259,8 +259,8 @@ const T = {
     reset: "Réinitialiser", remove: x => "Retirer " + x, unknown: "(Inconnu)",
     studies: "Études", studiesSub: "projets de recherche",
     budgetTotal: "Budget connu, total", budgetSub: (a, b) => `${a} des ${b} études ont un budget`,
-    median: "Budget médian", medianSub: "par étude au budget connu",
-    deptsTile: "Ministères", firmsSub: n => `${n} firmes de recherche`,
+    firmsTile: "Firmes de recherche", firmsSub: n => `nommées pour ${n} études`,
+    deptsTile: "Ministères", deptsSub: "ayant commandé des études",
     years: "Années couvertes", yearsSub: "selon le dossier d'archives",
     added: n => `Ajoutées depuis ${n} jours`, tracking: d => "suivi depuis le " + d,
     cYear: "Études par année", cYearHint: "Cliquez sur une barre pour n'afficher que cette année; cliquez de nouveau pour tout afficher.",
@@ -540,8 +540,6 @@ function render() {
   const st = filtered();
   const withBudget = st.filter(s => s.budget > 0);
   const totalBudget = withBudget.reduce((a, s) => a + s.budget, 0);
-  const sortedB = withBudget.map(s => s.budget).sort((a, b) => a - b);
-  const median = sortedB.length ? sortedB[Math.floor(sortedB.length / 2)] : 0;
   const depts = new Set(st.map(s => s.dept));
   const years = st.map(s => s.y).filter(Boolean);
   const cutoff = new Date(Date.now() - NEW_DAYS * 864e5).toISOString().slice(0, 10);
@@ -552,8 +550,8 @@ function render() {
     <div class="tiles">
       <div class="tile"><div class="label">${x.studies}</div><div class="value">${fmt(st.length)}</div><div class="sub">${x.studiesSub}</div></div>
       <div class="tile"><div class="label">${x.budgetTotal}</div><div class="value">${moneyShort(totalBudget)}</div><div class="sub">${x.budgetSub(fmt(withBudget.length), fmt(st.length))}</div></div>
-      <div class="tile"><div class="label">${x.median}</div><div class="value">${median ? money(median) : "—"}</div><div class="sub">${x.medianSub}</div></div>
-      <div class="tile"><div class="label">${x.deptsTile}</div><div class="value">${fmt(depts.size)}</div><div class="sub">${x.firmsSub(fmt(firms.size))}</div></div>
+      <div class="tile"><div class="label">${x.firmsTile}</div><div class="value">${fmt(firms.size)}</div><div class="sub">${x.firmsSub(fmt(st.filter(s => s.firm).length))}</div></div>
+      <div class="tile"><div class="label">${x.deptsTile}</div><div class="value">${fmt(depts.size)}</div><div class="sub">${x.deptsSub}</div></div>
       <div class="tile"><div class="label">${x.years}</div><div class="value">${years.length ? Math.min(...years) + "–" + Math.max(...years) : "—"}</div><div class="sub">${x.yearsSub}</div></div>
       <div class="tile"><div class="label">${x.added(NEW_DAYS)}</div><div class="value">${fmt(newCount)}</div><div class="sub">${BASELINE ? x.tracking(dateText(BASELINE)) : ""}</div></div>
     </div>
