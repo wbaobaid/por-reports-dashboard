@@ -68,8 +68,8 @@ A bilingual version of this log is on the dashboard's "What's new" page (`change
 - Dashboard with summary tiles, studies-per-year and top-departments charts,
   filters, and a searchable list of reports.
 
-[0.15]: https://github.com/wbaobaid/por-reports-dashboard/releases/tag/v0.15
-[0.14]: https://github.com/wbaobaid/por-reports-dashboard/releases/tag/v0.14
-[0.13]: https://github.com/wbaobaid/por-reports-dashboard/releases/tag/v0.13
-[0.12]: https://github.com/wbaobaid/por-reports-dashboard/releases/tag/v0.12
-[0.11]: https://github.com/wbaobaid/por-reports-dashboard/releases/tag/v0.11
+[0.15]: https://github.com/wbaobaid/por-reports-dashboard/tree/main
+[0.14]: https://github.com/wbaobaid/por-reports-dashboard/tree/89986c0
+[0.13]: https://github.com/wbaobaid/por-reports-dashboard/tree/014d20e
+[0.12]: https://github.com/wbaobaid/por-reports-dashboard/tree/767bc01
+[0.11]: https://github.com/wbaobaid/por-reports-dashboard/tree/cebe284

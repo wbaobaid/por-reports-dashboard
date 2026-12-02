@@ -88,12 +88,12 @@ changing. If the workflow does get paused, re-enable it from the Actions tab.
 
 The current version is shown at the bottom of the dashboard. Each release raises the
 number by 0.01: **0.11, 0.12, 0.13** and so on; 1.0 will mark the first stable release.
-Daily data refreshes are not versions. Each version is tagged in git (`v0.11`, `v0.12`, ...).
+Daily data refreshes are not versions. `CHANGELOG.md` links each version to the code as it was then.
 
 To release a new version:
 1. Change `VERSION` near the top of the script in `index.html`.
 2. Add the entry at the top of `RELEASES` in `changelog.html` (English and French) and in `CHANGELOG.md`.
-3. Commit, then tag it: `git tag v0.16 && git push origin v0.16`.
+3. Commit. Optionally, create a matching release on GitHub (*Releases → Draft a new release*, tag `v0.16`).
 
 ## Run locally
 
