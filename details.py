@@ -33,6 +33,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import unicodedata
 import time
 import zipfile
 from collections import defaultdict
@@ -166,15 +167,17 @@ STOP = (r"(?=\s+(?:Contract|Contrat|POR\b|ROP\b|Award|Date|Prepared|Préparé|Ce
         r"Report|Rapport|Political|Neutralit|Department|Ministère|Pour plus|For more|Address|Adresse|"
         r"Phone|Tél|Email|Courriel|\d{4}\b)|$)")
 SUPPLIER_RES = [re.compile(p + r"\s*:?\s*(.{3,100}?)" + STOP, re.I) for p in (
-    r"Supplier(?:\s+name)?\s*:", r"Nom du fournisseur\s*:?", r"Fournisseur\s*:",
+    r"Suppliers?(?:\s+names?)?\s*:", r"Noms?\s+des?\s+fournisseurs?\s*:?", r"Nom\s+du\s+fournisseur\s*:?", r"Fournisseurs?\s*:",
     r"Prepared by", r"Préparé par", r"Research firm\s*:", r"Submitted by",
 )]
-NUM = r"([0-9][0-9 ,.\u00a0\u202f]*[0-9])"
+# A money amount: "17628.00", "199,998.70", "804 353,60", "52.665.69" (digit groups only, so a
+# sentence-ending period followed by a page number is not swallowed)
+NUM = r"(\d{1,3}(?:[ ,.\u00a0\u202f]\d{3})+(?:[.,]\d{1,2})?(?!\d)|\d+(?:[.,]\d{1,2})?(?!\d))"
 VALUE_RES = [
-    re.compile(r"(?:total\s+)?contract\s+(?:value|amount)[^$0-9]{0,60}\$\s*" + NUM, re.I),
-    re.compile(r"(?:total\s+)?contract\s+(?:value|amount)[^$0-9]{0,60}" + NUM + r"\s*\$", re.I),
-    re.compile(r"(?:valeur|montant)\s+(?:totale\s+)?du\s+contrat[^0-9$]{0,60}" + NUM + r"\s*\$", re.I),
-    re.compile(r"(?:valeur|montant)\s+(?:totale\s+)?du\s+contrat[^0-9$]{0,60}\$\s*" + NUM, re.I),
+    re.compile(r"(?:total\s+)?contract(?:ed)?\s+(?:value|amount)[^$0-9]{0,60}\$\s*" + NUM, re.I),
+    re.compile(r"(?:total\s+)?contract(?:ed)?\s+(?:value|amount)[^$0-9]{0,60}" + NUM + r"\s*\$", re.I),
+    re.compile(r"(?:valeur|montant)\s+(?:totale\s+)?d[ue]\s+contrat[^0-9$]{0,60}" + NUM + r"\s*\$", re.I),
+    re.compile(r"(?:valeur|montant)\s+(?:totale\s+)?d[ue]\s+contrat[^0-9$]{0,60}\$\s*" + NUM, re.I),
 ]
 
 
@@ -206,7 +209,7 @@ def parse_value(text: str) -> str:
 
 # Polling firms that appear in the reports before the open data starts (2015)
 KNOWN_FIRMS = [
-    "Ipsos Reid", "Ipsos", "EKOS Research Associates", "Environics Research", "Léger Marketing", "Leger",
+    "Ipsos Reid", "Ipsos", "EKOS Research Associates", "Environics Research", "Léger Marketing", "Léger", "Leger",
     "Harris/Decima", "Decima Research", "Phoenix Strategic Perspectives", "Phoenix SPI",
     "Earnscliffe Strategy Group", "Narrative Research", "Corporate Research Associates",
     "TNS Canadian Facts", "Kantar", "Pollara", "Nanos Research", "Abacus Data", "Quorus Consulting Group",
@@ -228,6 +231,11 @@ FIRM_WORD = re.compile(
     r"Corporation|Corp|Strategies|Marketing|Insights|Data|Analytics|Labs?|Partners|Systems|"
     r"Études|Communications|Solutions|Planning)\b\.?(?:\s*\([A-Z]{2,6}\))?)", re.S)
 CANON: list[tuple[re.Pattern, str]] = []
+
+
+def fold(s: str) -> str:
+    """Lower-case and drop accents, so 'Léger' and 'Leger' match the same pattern."""
+    return "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn").lower()
 
 # Brand groups so one firm counts once in charts, whatever its legal name that year
 FIRM_GROUPS = [
@@ -270,15 +278,16 @@ def set_known_suppliers(names) -> None:
     """Build matchers from the open data supplier names plus KNOWN_FIRMS."""
     seen = set()
     for alias, canon in ALIASES.items():
-        CANON.append((re.compile(re.escape(alias), re.I), canon))
-        seen.add(alias.lower())
-    for n in sorted(set(names) | set(KNOWN_FIRMS), key=len, reverse=True):
+        CANON.append((re.compile(re.escape(fold(alias))), canon))
+        seen.add(fold(alias))
+    # longest names first; between 'Léger' and 'Leger', keep the accented spelling
+    for n in sorted(set(names) | set(KNOWN_FIRMS), key=lambda n: (len(n), n != fold(n).title(), n), reverse=True):
         key = re.sub(r"\b(inc|ltd|limited|corporation|corp|partnership|lp|llp|group|the)\b\.?", "", n, flags=re.I)
         key = " ".join(key.replace(",", " ").split())
-        if len(key) < 3 or key.lower() in seen:
+        if len(key) < 3 or fold(key) in seen:
             continue
-        seen.add(key.lower())
-        CANON.append((re.compile(r"(?<![\w])" + re.escape(key).replace(r"\ ", r"[\s-]+") + r"(?![\w])", re.I), n))
+        seen.add(fold(key))
+        CANON.append((re.compile(r"(?<![\w])" + re.escape(fold(key)).replace(r"\ ", r"[\s-]+") + r"(?![\w])"), n))
 
 
 def parse_supplier(text: str) -> str:
@@ -301,7 +310,8 @@ def clean_supplier(s: str) -> str:
     Known firms win; otherwise keep text up to a firm word such as 'Research' or 'Inc.'."""
     if not s:
         return ""
-    found = [(m.start(), -len(m.group()), name) for rx, name in CANON for m in [rx.search(s)] if m]
+    fs = fold(s)
+    found = [(m.start(), -len(m.group()), name) for rx, name in CANON for m in [rx.search(fs)] if m]
     if found:
         names, groups = [], set()
         for _, _, name in sorted(found):
@@ -310,6 +320,12 @@ def clean_supplier(s: str) -> str:
                 groups.add(g)
                 names.append(name)
         return " / ".join(names[:3])
+    # "X Inc. et Y Research" / "X and Y Ltd." -> "X Inc. / Y Research" when both halves are firms
+    parts = re.split(r"\s+(?:et|and)\s+", s.split(",")[0])
+    if len(parts) == 2:
+        both = [clean_supplier(x) for x in parts]
+        if all(both):
+            return " / ".join(both)
     s = s.split(",")[0].strip(" .,;:-–")
     if re.search(r"\d", s) or BAD_SUPPLIER.search(s):
         return ""
@@ -405,6 +421,33 @@ def pick_document(row: dict) -> str:
     return ""
 
 
+CORRECTABLE = ("supplier", "budget", "contract_number")
+
+
+def apply_corrections(rows: list[dict], path: str) -> int:
+    """Apply data/corrections.csv (report_url, field, value, source_note). Each correction was
+    checked against the report itself; an empty value clears a wrong value."""
+    if not os.path.exists(path):
+        return 0
+    by_url = {r["report_url"]: r for r in rows}
+    n = 0
+    with open(path, newline="", encoding="utf-8") as f:
+        for c in csv.DictReader(f):
+            r = by_url.get((c.get("report_url") or "").strip())
+            field = (c.get("field") or "").strip()
+            if not r or field not in CORRECTABLE:
+                print(f"  ! skipped correction {c}", file=sys.stderr)
+                continue
+            value = (c.get("value") or "").strip()
+            r[field] = value
+            if field == "supplier":
+                r["supplier_group"] = supplier_group(value)
+            if field == "budget":
+                r["budget_source"] = "correction" if value else ""
+            n += 1
+    return n
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--csv", default="data/por_reports.csv")
@@ -412,6 +455,9 @@ def main() -> int:
     ap.add_argument("--delay", type=float, default=0.2)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--max-docs", type=int, default=0, help="limit report files read this run (0 = no limit)")
+    ap.add_argument("--recheck", action="store_true",
+                    help="also re-read report files whose supplier or budget is still blank (after a parser fix)")
+    ap.add_argument("--corrections", default="data/corrections.csv")
     args = ap.parse_args()
 
     with open(args.csv, newline="", encoding="utf-8") as f:
@@ -434,7 +480,8 @@ def main() -> int:
     set_known_suppliers(s for p in by_por.values() for s in p["suppliers"])
 
     # 1. Read report files not read before
-    todo = [r for r in rows if not r.get("details_checked")]
+    todo = [r for r in rows if not r.get("details_checked")
+            or (args.recheck and not (r.get("supplier") and r.get("budget")))]
     if args.max_docs:
         todo = todo[: args.max_docs]
     today = dt.date.today().isoformat()
@@ -507,6 +554,11 @@ def main() -> int:
             for g in group:
                 if not g.get(k):
                     g[k] = val
+
+    # 3. Checked manual corrections win over everything else (data/corrections.csv)
+    n_fix = apply_corrections(rows, args.corrections)
+    if n_fix:
+        print(f"Applied {n_fix} corrections from {args.corrections}")
 
     print(f"Open data matched {matched} listings; "
           f"budget known for {sum(1 for r in rows if r['budget'])}, "

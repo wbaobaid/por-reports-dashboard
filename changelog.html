@@ -93,6 +93,20 @@
 // Version history, newest first, in the Keep a Changelog style. Each release adds 0.01: 0.11, 0.12, 0.13...
 // When releasing: add an entry here, in CHANGELOG.md, and update VERSION in index.html.
 const RELEASES = [
+  { v: "0.16", date: "2026-12-03", changes: {
+    fixed: [
+      ["More budgets and suppliers are read from the reports: \"Contracted Value\", \"Valeur de contrat\", \"Nom des fournisseurs\" and firm names with or without accents (such as Léger) are now recognized.",
+       "Plus de budgets et de fournisseurs sont lus dans les rapports : « Contracted Value », « Valeur de contrat », « Nom des fournisseurs » et les noms de firmes avec ou sans accents (comme Léger) sont maintenant reconnus."],
+      ["A budget misread as $5.3 million (Official Languages survey, 2016) now shows the correct $52,665.69.",
+       "Un budget mal lu à 5,3 millions de dollars (sondage sur les langues officielles, 2016) affiche maintenant le bon montant, 52 665,69 $."],
+      ["A contract shared by several studies is counted once in the budget totals and charts.",
+       "Un contrat commun à plusieurs études n'est compté qu'une fois dans les totaux et les graphiques de budget."],
+    ],
+    added: [
+      ["A corrections file for values checked by hand against the reports. Corrected budgets are labelled \"corrected\".",
+       "Un fichier de corrections pour les valeurs vérifiées à la main dans les rapports. Les budgets corrigés portent la mention « corrigé »."],
+    ],
+  } },
   { v: "0.15", date: "2026-12-02", changes: {
     fixed: [
       ["The department and research firm charts now follow every filter. Selecting departments shows only those departments' figures in all charts and tiles.",

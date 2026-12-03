@@ -10,6 +10,20 @@ are not versions. Versions track changes to the dashboard and the data collectio
 
 A bilingual version of this log is on the dashboard's "What's new" page (`changelog.html`).
 
+## [0.16] - 2026-12-03
+
+### Fixed
+- More budgets and suppliers are read from the reports: "Contracted Value",
+  "Valeur de contrat", "Nom des fournisseurs" and firm names with or without accents
+  (such as Léger) are now recognized.
+- A budget misread as $5.3 million (Official Languages survey, 2016) now shows the
+  correct $52,665.69.
+- A contract shared by several studies is counted once in the budget totals and charts.
+
+### Added
+- `data/corrections.csv` for values checked by hand against the reports. Corrected
+  budgets are labelled "corrected" on the dashboard.
+
 ## [0.15] - 2026-12-02
 
 ### Fixed
@@ -68,6 +82,7 @@ A bilingual version of this log is on the dashboard's "What's new" page (`change
 - Dashboard with summary tiles, studies-per-year and top-departments charts,
   filters, and a searchable list of reports.
 
+[0.16]: https://github.com/wbaobaid/por-reports-dashboard/tree/main
 [0.15]: https://github.com/wbaobaid/por-reports-dashboard/tree/896122b
 [0.14]: https://github.com/wbaobaid/por-reports-dashboard/tree/89986c0
 [0.13]: https://github.com/wbaobaid/por-reports-dashboard/tree/014d20e

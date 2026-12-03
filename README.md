@@ -44,6 +44,7 @@ page). Filters are kept in the page address, so a filtered view can be shared as
 | `CHANGELOG.md` | The same version history, in English |
 | `index.html` | The dashboard. It reads `data/por_reports.csv` from the same site, so it shows the new data after each daily run |
 | `data/por_reports.csv` | The data |
+| `data/corrections.csv` | Hand-checked corrections applied on every run (see below) |
 | `data/search_text.json` | About 1,200 characters of each report (its executive summary where one is found), for keyword search |
 
 ## CSV columns
@@ -62,7 +63,7 @@ page). Filters are kept in the page address, so a filtered view can be shared as
 | `supplier` | Research firm. From the open data when the study is in it, otherwise from the report ("Supplier name", "Prepared by") |
 | `supplier_group` | The firm under one name across years, e.g. `Ipsos-Reid Corporation` and `Ipsos Limited Partnership` → `Ipsos` |
 | `budget` | Contract value in dollars. Open data value (summed over fiscal years) when available, otherwise the value stated in the report |
-| `budget_source` | `open data` or `report` |
+| `budget_source` | `open data`, `report` or `correction` |
 | `contract_number`, `fiscal_year` | From the report and the open data |
 | `doc_supplier`, `doc_contract_value`, `details_checked` | What was read from the report file, and when (so each file is read only once) |
 
@@ -72,6 +73,22 @@ known budget, and totals cover only the studies that do.
 
 Most studies are listed twice, once in English and once in French. The
 dashboard counts **studies** (unique POR numbers) and **listings** (rows) separately.
+
+## Corrections
+
+`data/corrections.csv` holds values checked by hand against the reports, for cases the
+automatic reading gets wrong. `details.py` applies it last on every run, so these values
+survive the daily update (editing `data/por_reports.csv` directly would not).
+
+| Column | Meaning |
+|---|---|
+| `report_url` | The row to correct (as in `data/por_reports.csv`) |
+| `field` | `supplier`, `budget` or `contract_number` |
+| `value` | The correct value; leave it empty to clear a wrong value |
+| `source_note` | Where the value comes from, e.g. the quoted line of the report |
+
+After improving the parsing rules, `python details.py --recheck` re-reads the reports whose
+supplier or budget is still blank.
 
 ## Setup
 

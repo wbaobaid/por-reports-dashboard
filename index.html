@@ -207,7 +207,7 @@
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const VERSION = "0.15"; // each release adds 0.01 (0.11, 0.12, ...); see changelog.html and CHANGELOG.md
+const VERSION = "0.16"; // each release adds 0.01 (0.11, 0.12, ...); see changelog.html and CHANGELOG.md
 const CSV_URL = "data/por_reports.csv";
 const TEXT_URL = "data/search_text.json";
 const NEW_DAYS = 30;
@@ -250,11 +250,11 @@ const T = {
     knownBudget: m => `${m} known budget`,
     reports: "Reports", nReports: n => `· ${n} reports`, perPage: "Reports per page",
     cols: { year: "Year", por: "POR #", title: "Title", dept: "Department", sup: "Supplier", budget: "Budget", files: "Files" },
-    fromReport: "from report", isNew: "New", onlyIn: "French only", otherLang: "Français",
+    fromReport: "from report", corrected: "corrected", isNew: "New", onlyIn: "French only", otherLang: "Français",
     noRows: "No reports match these filters.",
     page: (a, b) => `Page ${a} of ${b}`, prev: "Previous", next: "Next",
     summary: "Summary", data: "Data", files: "Files",
-    footer: "Budgets are contract values: from the PSPC open data where available (fiscal years 2015-16 onward, summed across fiscal years), otherwise as stated in the report. Reports before about 2014 rarely state a value, so totals cover only studies with a known budget. Studies published only in French are shown in French.",
+    footer: "Budgets are contract values: from the PSPC open data where available (fiscal years 2015-16 onward, summed across fiscal years), otherwise as stated in the report, with a few checked corrections. A contract shared by several studies is counted once in totals. Reports before about 2014 rarely state a value, so totals cover only studies with a known budget. Studies published only in French are shown in French.",
     loadError: (u, e) => `Couldn't load <code>${u}</code> (${e}). If you opened this file directly from disk, serve the folder instead, e.g. <code>python -m http.server</code>.`,
   },
   fr: {
@@ -289,11 +289,11 @@ const T = {
     knownBudget: m => `${m} de budget connu`,
     reports: "Rapports", nReports: n => `· ${n} rapports`, perPage: "Rapports par page",
     cols: { year: "Année", por: "Nº ROP", title: "Titre", dept: "Ministère", sup: "Fournisseur", budget: "Budget", files: "Fichiers" },
-    fromReport: "selon le rapport", isNew: "Nouveau", onlyIn: "Anglais seulement", otherLang: "English",
+    fromReport: "selon le rapport", corrected: "corrigé", isNew: "Nouveau", onlyIn: "Anglais seulement", otherLang: "English",
     noRows: "Aucun rapport ne correspond à ces filtres.",
     page: (a, b) => `Page ${a} de ${b}`, prev: "Précédent", next: "Suivant",
     summary: "Sommaire", data: "Données", files: "Fichiers",
-    footer: "Les budgets sont des valeurs de contrat : tirées des données ouvertes de SPAC lorsqu'elles existent (exercices 2015-2016 et suivants, additionnés sur tous les exercices), sinon telles qu'indiquées dans le rapport. Les rapports antérieurs à 2014 environ indiquent rarement une valeur; les totaux ne portent donc que sur les études dont le budget est connu. Les études publiées seulement en anglais sont affichées en anglais.",
+    footer: "Les budgets sont des valeurs de contrat : tirées des données ouvertes de SPAC lorsqu'elles existent (exercices 2015-2016 et suivants, additionnés sur tous les exercices), sinon telles qu'indiquées dans le rapport, avec quelques corrections vérifiées. Un contrat commun à plusieurs études n'est compté qu'une fois dans les totaux. Les rapports antérieurs à 2014 environ indiquent rarement une valeur; les totaux ne portent donc que sur les études dont le budget est connu. Les études publiées seulement en anglais sont affichées en anglais.",
     loadError: (u, e) => `Impossible de charger <code>${u}</code> (${e}). Si vous avez ouvert ce fichier directement depuis le disque, servez plutôt le dossier, p. ex. <code>python -m http.server</code>.`,
   },
 };
@@ -381,7 +381,9 @@ function makeStudy(key, rows) {
     por: rows.find(r => r.por_number)?.por_number || "",
     dept: rows[0].department_slug,
     supplier: any.supplier || "", firm: any.supplier_group || "",
-    budget: b, budgetSource: (rows.find(r => r.budget_source) || {}).budget_source || "",
+    budget: b, contract: rows.find(r => r.contract_number)?.contract_number || "",
+    budgetSource: rows.some(r => r.budget_source === "correction") ? "correction"
+      : (rows.find(r => r.budget_source) || {}).budget_source || "",
     firstSeen: rows.map(r => r.first_seen).filter(Boolean).sort()[0] || "",
   };
 }
@@ -552,11 +554,24 @@ function renderChips() {
 }
 function update() { state.page = 0; msDept.sync(); msSup.sync(); renderChips(); render(); writeHash(); }
 
+// Studies with a budget, counting a contract once when several studies share it
+// (e.g. two reports from one Elections Canada contract, each stating the full value)
+function budgeted(arr) {
+  const seen = new Set();
+  return arr.filter(s => {
+    if (!(s.budget > 0)) return false;
+    if (!s.contract) return true;
+    const k = s.contract + "|" + s.budget;
+    if (seen.has(k)) return false;
+    seen.add(k); return true;
+  });
+}
+const budgetSum = arr => budgeted(arr).reduce((a, s) => a + s.budget, 0);
 function render() {
   const x = t(), terms = parseQuery($("q").value);
   const st = filtered();
   const withBudget = st.filter(s => s.budget > 0);
-  const totalBudget = withBudget.reduce((a, s) => a + s.budget, 0);
+  const totalBudget = budgetSum(st);
   const depts = new Set(st.map(s => s.dept));
   const years = st.map(s => s.y).filter(Boolean);
   const cutoff = new Date(Date.now() - NEW_DAYS * 864e5).toISOString().slice(0, 10);
@@ -594,7 +609,8 @@ function render() {
 
   // Year charts: every year in range, zero-filled
   const yf = +$("yfrom").value, yt = +$("yto").value, byYear = {}, budYear = {}, nbYear = {};
-  st.forEach(s => { if (s.y) { byYear[s.y] = (byYear[s.y] || 0) + 1; if (s.budget > 0) { budYear[s.y] = (budYear[s.y] || 0) + s.budget; nbYear[s.y] = (nbYear[s.y] || 0) + 1; } } });
+  st.forEach(s => { if (s.y) { byYear[s.y] = (byYear[s.y] || 0) + 1; if (s.budget > 0) nbYear[s.y] = (nbYear[s.y] || 0) + 1; } });
+  budgeted(st).forEach(s => { if (s.y) budYear[s.y] = (budYear[s.y] || 0) + s.budget; });
   const single = yf === yt ? yf : null;
   const pickYear = y => {
     if (single === y) { $("yfrom").value = YMIN; $("yto").value = YMAX; } else { $("yfrom").value = y; $("yto").value = y; }
@@ -611,7 +627,7 @@ function render() {
   const deptSt = st, supSt = st;
   const count = (arr, key) => { const o = {}; arr.forEach(s => { const k = key(s); if (k) o[k] = (o[k] || 0) + 1; }); return o; };
   const top = (o, labeler) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => ({ k, v, label: labeler(k) }));
-  const sumBy = (arr, key, k) => arr.filter(s => key(s) === k).reduce((a, s) => a + s.budget, 0);
+  const sumBy = (arr, key, k) => budgetSum(arr.filter(s => key(s) === k));
   barList($("c-dept"), top(count(deptSt, s => s.dept), deptName), {
     label: x.cDept, fmtVal: fmt, isActive: k => state.depts.has(k),
     tipHtml: d => `${esc(d.label)}<br>${x.nStudies(fmt(d.v))} · ${x.knownBudget(money(sumBy(deptSt, s => s.dept, d.k)))}`,
@@ -651,7 +667,7 @@ function render() {
     const isNew = BASELINE && s.firstSeen > BASELINE && s.firstSeen >= cutoff;
     const fallback = r.language && r.language !== L.toUpperCase();
     const snip = snippet(s, terms);
-    const budget = s.budget > 0 ? `${money(s.budget)}${s.budgetSource === "report" ? `<div class="muted" style="font-size:11px">${x.fromReport}</div>` : ""}` : '<span class="muted">—</span>';
+    const budget = s.budget > 0 ? `${money(s.budget)}${s.budgetSource === "report" || s.budgetSource === "correction" ? `<div class="muted" style="font-size:11px">${s.budgetSource === "report" ? x.fromReport : x.corrected}</div>` : ""}` : '<span class="muted">—</span>';
     return `<tr>
       <td class="num">${esc(s.year)}</td>
       <td class="num">${highlight(s.por || "—", terms)}</td>
