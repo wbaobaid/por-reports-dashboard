@@ -1,85 +1,252 @@
-# Instructions for GitHub Copilot (and any AI assistant) working on this repository
+# Project guide for GitHub Copilot, other AI assistants, and the owner
 
 This repository is the **Public Opinion Research Reports Explorer (unofficial)**:
 - **Data:** a daily-updated CSV of every Government of Canada public opinion research (POR) report in the Library and Archives Canada (LAC) archive, enriched with suppliers and budgets.
-- **Dashboard:** a bilingual (English/French) static dashboard on GitHub Pages.
+- **Dashboard:** a bilingual (English/French) static dashboard on GitHub Pages, at https://wbaobaid.github.io/por-reports-dashboard/
 
-Read this whole file before changing anything.
+**Read this whole file before changing anything.** GitHub Copilot loads it automatically for this repository. When a rule here changes, update this file in the same commit.
+
+## Contents
+1. [Character encoding: the rule that broke the site once](#1-character-encoding-the-rule-that-broke-the-site-once)
+2. [Files and what they do](#2-files-and-what-they-do)
+3. [Dashboard rules](#3-dashboard-rules-indexhtml)
+4. [Releasing a new version, step by step](#4-releasing-a-new-version-step-by-step)
+5. [Data rules and corrections](#5-data-rules-and-corrections)
+6. [Before every commit](#6-before-every-commit)
+7. [The daily update and the automatic checks](#7-the-daily-update-and-the-automatic-checks)
+8. [Things that are easy to forget (owner checklist)](#8-things-that-are-easy-to-forget-owner-checklist)
+9. [Open work](#9-open-work)
+10. [Starter prompt for Copilot](#10-starter-prompt-for-copilot)
+
+---
 
 ## 1. Character encoding: the rule that broke the site once
 
-**Every file in this repository is UTF-8 without BOM. Never change that.**
+**Every file in this repository is UTF-8 without BOM, with LF line endings (`.editorconfig`). Never change that.**
 
-On 2026-12-09 an AI edit re-saved `index.html` with its UTF-8 text decoded as Windows-1252:
+On 2026-12-09 a Copilot edit re-saved `index.html` with its UTF-8 text decoded as Windows-1252:
 - "…" became "â€¦", "é" became "Ã©" and "–" became "â€“".
 - One garbled character was inside a JavaScript regular expression: `/[̀-ͯ]/` became `/[Ì€-Í¯]/`. That made the regex invalid, so the browser rejected the whole script and **the dashboard went blank**.
+- Version 0.17 repaired it.
 
 When you edit a file:
 - **Change only the lines you need to.** Never rewrite or re-save a whole file just to change a few lines.
-- **Keep every accented letter and symbol exactly as it is.** The French text is full of them (é, è, à, ç, «, », Nº) and the code uses …, –, —, ·, ×, ▾, ▲, ▼ and `/[̀-ͯ]/`.
+- **Keep every accented letter and symbol exactly as it is.** The French text is full of them (é, è, à, ç, ô, «, », Nº) and the code uses …, –, —, ·, ×, ▾, ▲, ▼ and `/[̀-ͯ]/`.
 - **Never replace them with HTML entities, escapes or look-alikes**, unless the task is to do exactly that.
 - **After editing, search your change for these sequences:** `Ã`, `Â`, `â€`, `Ì€`, `Í¯`. If any appear, the encoding is broken: stop and fix it before committing.
-- **A check runs on every push** (`.github/workflows/check-site.yml`). It fails if any HTML page contains those sequences or if a page script doesn't parse. Don't disable it. If it fails, fix the file.
+- **Never commit a file with a byte-order mark (BOM)** or with Windows (CRLF) line endings.
 
 ## 2. Files and what they do
 
 | File | Purpose |
 |---|---|
-| `scraper.py` | Crawls the LAC archive (departments → years → reports) and writes `data/por_reports.csv`. Sends the cookie `disclaimed=1` to get past LAC's disclaimer page. Refuses to overwrite the CSV if fewer than 90% of the previous rows are found. |
-| `details.py` | Adds supplier, budget and contract number. Joins the PSPC open data by report URL, then POR number. Reads report files (HTML, PDF, DOC, DOCX, RTF). Applies `data/corrections.csv` last. Writes `data/search_text.json`. `--recheck` re-reads rows whose supplier or budget is blank. |
-| `index.html` | The dashboard: vanilla JavaScript, hand-built SVG charts, no build step and no frameworks. |
+| `index.html` | The dashboard: vanilla JavaScript, hand-built SVG charts, no build step and no frameworks. Reads `data/por_reports.csv` and `data/search_text.json`. |
 | `changelog.html` | Bilingual "What's new" page (the `RELEASES` array). |
-| `disclaimer.html` | Bilingual disclaimer. Legal wording: don't change it without the owner's approval. |
+| `disclaimer.html` | Bilingual disclaimer. **Legal wording: don't change it without the owner's approval.** |
 | `CHANGELOG.md` | English version history (Keep a Changelog format). |
+| `README.md` | Project description, CSV columns, setup, how to release. |
+| `scraper.py` | Crawls the LAC archive (departments → years → reports) and writes `data/por_reports.csv`. Sends the cookie `disclaimed=1` to get past LAC's disclaimer page. Refuses to overwrite the CSV if fewer than 90% of the previous rows are found. Keeps extra columns added by `details.py`. |
+| `details.py` | Adds supplier, budget, contract number and fiscal year. Joins the PSPC open data by report URL, then POR number. Reads report files (HTML, PDF, DOC, DOCX, RTF). Fills gaps between EN/FR twins. Applies `data/corrections.csv` last. Writes `data/search_text.json`. Options: `--recheck` (re-read rows whose supplier or budget is blank) and `--max-docs N`. |
+| `requirements.txt` | Python packages: `requests`, `pypdf`. `antiword` is installed by the workflow for old `.doc` files. |
 | `data/por_reports.csv` | Generated by the scripts. **Don't edit by hand**: the daily job rebuilds it. |
-| `data/corrections.csv` | Hand-checked fixes (`report_url, field, value, source_note`). Allowed fields: `supplier`, `budget`, `contract_number`. **This is the place for manual corrections.** |
-| `data/search_text.json` | Generated report excerpts for keyword search. Don't edit by hand. |
-| `.github/workflows/update-data.yml` | Daily job at 09:17 UTC: runs `scraper.py` and `details.py`, then commits `data/` if it changed. |
+| `data/corrections.csv` | Hand-checked fixes, applied on every run. **This is the place for manual corrections** (section 5). |
+| `data/search_text.json` | Generated report excerpts (about 1,200 characters each) for keyword search. Don't edit by hand. |
+| `.github/workflows/update-data.yml` | Daily data job (section 7). |
+| `.github/workflows/check-site.yml` | Checks the pages on every push (section 7). |
+| `.github/copilot-instructions.md` | This file. |
+| `.editorconfig` | Tells editors to save as UTF-8 with LF line endings. |
 
 ## 3. Dashboard rules (`index.html`)
 
-- **Bilingual, always.** Every piece of text the user sees lives in the `T` object, with matching keys in `T.en` **and** `T.fr`. Never hard-code English text in the HTML or JS. French uses proper French typography: a space before ":", and « » quotes.
-- **One study, one row.** English and French listings are grouped into a study (`buildStudies()` / `makeStudy()`), and the list shows each study once, in the chosen language (`shown(s)`). Count studies, not CSV rows.
-- **Every tile and chart follows every filter.** They all use `filtered()`. A new filter must be added to `filtered()`, `writeHash()` / `readHash()` (so it survives in the page address) and the Reset button.
+- **Bilingual, always.**
+  - Every piece of text the user sees lives in the `T` object, with matching keys in `T.en` **and** `T.fr`. Never hard-code English text in the HTML or JS.
+  - French uses proper French typography: a space before ":", « » quotes, "Nº de ROP", and numbers like "1 234,56 $".
+  - The language button switches `L` and `<html lang>`. The choice is remembered (`localStorage` key `por-lang`) and kept in the address (`#lang=fr`).
+- **One study, one row.**
+  - English and French listings are grouped into a study (`buildStudies()` / `makeStudy()`). The list shows each study once, in the chosen language (`shown(s)`), with a link to the other language (`other(s)`).
+  - Count **studies**, not CSV rows.
+- **Every tile and chart follows every filter.**
+  - They all use `filtered()`.
+  - A **new filter** must be added in four places: `filtered()`, `writeHash()`, `readHash()` (so it survives in the page address), and the Reset button handler.
 - **Budgets:**
-  - Use `budgetSum()` / `budgeted()` so a contract shared by several studies is counted once.
-  - Report-derived values above $1.5M are discarded in `details.py` (`MAX_REPORT_VALUE`).
-  - `budget_source` is `open data`, `report` or `correction`.
-- **Colours** come from the CSS variables on `:root`, with dark-mode overrides. Don't hard-code colours.
-- **The layout must work at phone width** (390 px) without sideways scrolling of the page.
-- **External libraries:** don't add any.
+  - Totals use `budgetSum()` / `budgeted()`, so a contract shared by several studies is counted once.
+  - A study's budget is the highest budget among its rows.
+  - `budget_source` is `open data`, `report` or `correction`. The table shows "from report" / "corrected" under the amount.
+- **Reports list:** 5 per page by default; the choices are 5, 10, 20, 50 and 100.
+- **"New" reports:** first seen within the last `NEW_DAYS` (30) days and after the first crawl date (`BASELINE`).
+- **Look and feel:**
+  - Colours come from the CSS variables on `:root`, with dark-mode overrides. Don't hard-code colours.
+  - The layout must work at phone width (390 px) without sideways scrolling of the page.
+  - **External libraries:** don't add any.
+- **Accessibility:** controls are real `<button>`s with an `aria-label` when they show only a number or an icon. Keep visible focus outlines.
+- **Don't** add AI summaries (the owner declined this feature), tracking or analytics scripts, or political slogans or quotes. This is a neutral, unofficial site, and the reports themselves must be politically neutral.
 
-## 4. Versions: every user-visible change is a release
+## 4. Releasing a new version, step by step
 
-Versions go up by 0.01: 0.11, 0.12, … 0.17, 0.18 (**not** SemVer). For each release:
-1. Change `const VERSION = "0.xx"` near the top of the script in `index.html`.
-2. Add an entry at the **top** of `RELEASES` in `changelog.html`, in English and French: `[en, fr]` pairs under `fixed` / `added` / `changed` / `removed`.
-3. Add the same entry in English at the top of `CHANGELOG.md`, with a link reference at the bottom.
-4. Daily data updates are **not** versions.
+**Every change that users can see is a release.** Versions go up by **0.01**: 0.11, 0.12, … 0.17, 0.18, 0.19, … **This is not SemVer.** Never jump numbers or use 0.17.1.
+- **Current version: 0.17** (2026-12-09).
+- **Version 1.0** is reserved for the first stable release, which the owner will decide.
+- **Daily data updates are not versions.**
 
-## 5. Data rules
+### Step 1: `index.html`
+Change the version near the top of the script:
+```js
+const VERSION = "0.18"; // each release adds 0.01 (0.11, 0.12, ...); see changelog.html and CHANGELOG.md
+```
+
+### Step 2: `changelog.html`
+Add the new entry at the **top** of the `RELEASES` array, newest first:
+- Each item is an `[English, French]` pair.
+- Use only the groups you need, in this order: `fixed`, `added`, `changed`, `removed`.
+- The date is ISO format: `YYYY-MM-DD`.
+- Write for a general reader, not a developer.
+```js
+const RELEASES = [
+  { v: "0.18", date: "2026-12-15", changes: {
+    fixed: [
+      ["English sentence.", "Phrase en français."],
+    ],
+    added: [
+      ["English sentence.", "Phrase en français."],
+    ],
+  } },
+  { v: "0.17", date: "2026-12-09", changes: { ... } },   // existing entries stay below
+```
+
+### Step 3: `CHANGELOG.md`
+1. Add the same entry in English at the top, under the introduction:
+   ```md
+   ## [0.18] - 2026-12-15
+
+   ### Fixed
+   - English sentence.
+
+   ### Added
+   - English sentence.
+   ```
+2. Update the link references at the bottom of the file:
+   - The **new** version points to `main`.
+   - The version that **was** newest now points to its own release commit, the commit that changed `VERSION` to that number.
+   ```md
+   [0.18]: https://github.com/wbaobaid/por-reports-dashboard/tree/main
+   [0.17]: https://github.com/wbaobaid/por-reports-dashboard/tree/<short hash of the 0.17 release commit>
+   [0.16]: https://github.com/wbaobaid/por-reports-dashboard/tree/a08999a
+   ```
+
+### Step 4: other files when relevant
+- **`README.md`:** if the change adds a file, a CSV column, a feature or a setup step.
+- **This file:** if a rule or a file's purpose changed. The "Current version" line above always needs updating.
+
+### Step 5: commit
+- Message: `Version 0.18: <short summary>`, with a body listing the changes.
+- **Optional:** on GitHub, Releases → Draft a new release, tag `v0.18`, and paste the changelog entry.
+
+## 5. Data rules and corrections
 
 - **Never invent or guess a supplier or budget.** An honest blank is better than a wrong value.
-- **A department's own unit is not a supplier.** For example, "Research and Statistics Division" or "Policy Research Group" is not an outside firm. In older reports the firm usually appears in the "Certificate of Political Neutrality … Senior Officer of X".
-- **Manual fixes go in `data/corrections.csv`**, with a `source_note` quoting the report. Not in `data/por_reports.csv`.
+- **A department's own unit is not a supplier.** For example, "Research and Statistics Division", "Policy Research Group" or a regional "Service Centre" is not an outside firm.
+  - In older reports, the firm is usually named in the "Certificate of Political Neutrality … Senior Officer of X" or "X is pleased to present …".
 - **Watch for amounts with a page number stuck on.** For example, "$19,975.97 2" is $19,975.97, not 19,975,972.
+- **Values above $1.5M** read from a report are discarded (`MAX_REPORT_VALUE`); they are usually ad campaigns, not research. Open-data values win over report values.
+- **The open data has no contract-number column.** It is joined by report URL, then POR number, and values are summed across fiscal years.
 
-## 6. Before you commit
+**Manual corrections go in `data/corrections.csv`**, never in `data/por_reports.csv`:
+```csv
+report_url,field,value,source_note
+https://epe.lac-bac.gc.ca/100/200/301/pwgsc-tpsgc/por-ef/<dept>/<year>/<folder>/index.html,supplier,TNS Canadian Facts,"Report p.2: 'Senior Officer of TNS Canadian Facts'"
+```
+- **Allowed fields:** `supplier`, `budget` (a number like `17628.00`, no `$` or spaces) and `contract_number`.
+- **Empty value:** clears a wrong value.
+- **`report_url`** must match the CSV exactly. Add one row for **each** language version (`-e` and `-f`) when both exist.
+- **`source_note`** quotes where the value comes from. Wrap it in double quotes if it contains a comma.
+- **When it takes effect:** at the next daily run, or right away with `python details.py`.
 
-1. **Encoding:** your diff has no `Ã`, `Â` or `â€`, and the accented French text still reads correctly.
-2. **The script parses.** From the repository root:
+## 6. Before every commit
+
+1. **Encoding:** your diff has no `Ã`, `Â` or `â€`, and the French text still reads correctly.
+2. **Both languages:** every new piece of text is in `T.en` **and** `T.fr`.
+3. **The page scripts parse.** From the repository root:
    ```bash
-   node -e "const s=require('fs').readFileSync('index.html','utf8');for(const x of s.match(/<script>([\s\S]*?)<\/script>/g))new Function(x.replace(/<\/?script>/g,''));console.log('ok')"
+   node -e "for (const f of ['index.html','changelog.html','disclaimer.html']) { const s=require('fs').readFileSync(f,'utf8'); for (const x of s.match(/<script>([\s\S]*?)<\/script>/g)) new Function(x.replace(/<\/?script>/g,'')); } console.log('ok')"
    ```
-3. **Open the dashboard locally** with `python -m http.server 8000` and check it in both languages: tiles, charts and table load, and the browser console has no errors.
-4. **If the change is visible to users,** bump the version and update both changelogs (section 4).
-5. **Keep commits small**, with a message that says what changed and why.
+4. **Open the dashboard locally** with `python -m http.server 8000`, then go to http://localhost:8000. Check it in **both languages**:
+   - tiles, charts and table load;
+   - filters, search and paging work;
+   - the browser console has no errors;
+   - the page also works at phone width.
+5. **If the change is visible to users:** do the version steps in section 4.
+6. **Keep commits small**, with a message that says what changed and why.
+7. **Never commit:** secrets or API keys, `__pycache__/`, large binaries, or hand edits to generated data.
 
-## 7. Open work
+## 7. The daily update and the automatic checks
 
-The backlog is in GitHub Issues:
-- #2 and #3: review findings, sorted by priority.
-- #4: qualitative/quantitative tile.
-- #5: supplier corrections waiting to be applied.
+- **`update-data.yml`:**
+  - **When:** every day at **09:17 UTC**. Run it by hand from Actions → "Update POR reports CSV" → Run workflow.
+  - **What it does:** installs Python 3.12 and antiword, runs `scraper.py` then `details.py`, and commits `data/` only if something changed. Those commits are authored by `github-actions[bot]`.
+  - **Pull before you push.** The bot commits to `main` almost every day, so always pull first when editing locally.
+- **`check-site.yml`:**
+  - Runs on every push or pull request that changes an `.html` file.
+  - It **fails** if a page has garbled characters, a BOM or invalid UTF-8, or a page script that doesn't parse.
+  - **Don't disable it or weaken it.** If it fails, fix the file. The error message names the file and line.
+- **GitHub Pages:** each push to `main` publishes the site within a few minutes. The "pages build and deployment" run in the Actions tab shows progress.
 
-Check them before starting related work.
+## 8. Things that are easy to forget (owner checklist)
+
+**After any change made with Copilot or another tool:**
+- [ ] Open the commit on GitHub: a **green check** means the pages passed; a **red X** means fix it before relying on the site.
+- [ ] Reload the dashboard (Ctrl+F5) and look at it in English **and** French.
+
+**For every user-visible change:**
+- [ ] Bump `VERSION` and add the entry to `changelog.html` (EN + FR) and `CHANGELOG.md` (section 4).
+
+**Every week or two:**
+- [ ] Actions tab: the daily "Update POR reports CSV" runs are green. A red run means the data stopped updating.
+  - **The scraper safety stop:** if the archive was down, the scraper keeps the old CSV and fails on purpose. Re-run it later.
+- [ ] **Scheduled jobs pause after 60 days without repository activity.** Daily data commits count as activity, but if the archive stops changing the schedule can pause. Re-enable it from the Actions tab.
+- [ ] Glance at Issues for new error reports from visitors. The disclaimer sends people there.
+
+**Settings that must stay as they are:**
+- [ ] **Repository is public.** GitHub Pages on a free account needs a public repository.
+- [ ] **Settings → Pages:** "Deploy from a branch", `main`, `/ (root)`.
+- [ ] **If the daily job ever fails at "git push" with a permission error:** check Settings → Actions → General → Workflow permissions. The workflow asks for write access itself, so this is normally fine.
+- [ ] **Only you have write access.** Visitors can read and open issues but can't change anything.
+
+**Sources that may change:**
+- [ ] **LAC archive** (https://epe.lac-bac.gc.ca/100/200/301/pwgsc-tpsgc/por-ef/): if its disclaimer page changes, the cookie trick (`disclaimed=1`) may stop working.
+- [ ] **PSPC open data CSV** (URL in `details.py`, `OPEN_DATA_CSV`): if it moves, budgets fall back to report values. The run log says "Open data download failed".
+- [ ] **LAC Collection Search and canada.ca** block automated tools, so they can't be used as data sources.
+
+**Claude Code cloud sessions** (if you use them for this project):
+- [ ] The "POR Report" environment must allow these hosts: `epe.lac-bac.gc.ca`, `open.canada.ca`, `donnees-data.tpsgc-pwgsc.gc.ca`.
+- [ ] Claude sessions can't push git tags, so changelog links point to commit hashes instead.
+
+**Legal and wording:**
+- [ ] Keep the disclaimer link and the Open Government Licence line in the footer of every page.
+- [ ] Don't present the site as official, and don't use Government of Canada logos.
+- [ ] Changes to `disclaimer.html` need a careful read; a legal review is best.
+
+## 9. Open work
+
+Check GitHub Issues before starting related work:
+- **#2:** ChatGPT review, sorted by priority. The "Do first" data-safety items are proposed for the next version.
+- **#3:** Gemini review: merge renamed departments, automated tests, older budgets from the PSPC annual reports.
+- **#4:** tile counting qualitative vs quantitative studies.
+- **#5:** supplier corrections waiting to be applied: Ipsos Reid, Harris/Decima ×2, TNS Canadian Facts.
+
+## 10. Starter prompt for Copilot
+
+Paste this at the start of a Copilot chat, then describe the change:
+```
+Before making any change, read .github/copilot-instructions.md and follow it.
+Rules that matter most:
+1. Every file is UTF-8 without BOM. Edit only the lines you need to; never re-save a whole
+   file. Keep accented letters and symbols (é, à, «, », …, –, ▾) exactly as they are.
+2. Any text the user sees goes in BOTH T.en and T.fr in index.html.
+3. If the change is visible to users, bump VERSION by 0.01 (0.17 -> 0.18) and add the
+   entry to changelog.html (EN + FR) and CHANGELOG.md, following section 4.
+4. Never edit data/por_reports.csv by hand; corrections go in data/corrections.csv.
+5. Before committing, check the diff has no "Ã", "Â" or "â€", that the page scripts parse,
+   and that the page works in both languages.
+6. Update the "Current version" line in .github/copilot-instructions.md.
+My request: <describe the change here>
+```

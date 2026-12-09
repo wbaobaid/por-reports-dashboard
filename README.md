@@ -112,7 +112,11 @@ Daily data refreshes are not versions. `CHANGELOG.md` links each version to the 
 To release a new version:
 1. Change `VERSION` near the top of the script in `index.html`.
 2. Add the entry at the top of `RELEASES` in `changelog.html` (English and French) and in `CHANGELOG.md`.
-3. Commit. Optionally, create a matching release on GitHub (*Releases → Draft a new release*, tag `v0.16`).
+3. Commit. Optionally, create a matching release on GitHub (*Releases → Draft a new release*, tag `v0.18` and so on).
+
+The full step-by-step release procedure, the editing rules (UTF-8, both languages) and an
+owner checklist are in [`.github/copilot-instructions.md`](.github/copilot-instructions.md),
+which GitHub Copilot also reads automatically.
 
 ## Run locally
 
