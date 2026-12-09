@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>POR Reports Explorer (unofficial)</title>
-<meta name="description" content="Government of Canada Public Opinion Research reports, with suppliers and budgets, updated daily. / Rapports de recherche sur l'opinion publique du gouvernement du Canada, avec fournisseurs et budgets, mis Ã  jour chaque jour.">
+<meta name="description" content="Government of Canada Public Opinion Research reports, with suppliers and budgets, updated daily. / Rapports de recherche sur l'opinion publique du gouvernement du Canada, avec fournisseurs et budgets, mis à jour chaque jour.">
 <style>
   :root {
     color-scheme: light;
@@ -106,7 +106,7 @@
   .ms { position: relative; flex: 0 1 260px; min-width: 0; }
   .ms-btn { width: 100%; text-align: left; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
   .ms-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ms-btn::after { content: "â–¾"; color: var(--text-secondary); }
+  .ms-btn::after { content: "▾"; color: var(--text-secondary); }
   .ms-panel {
     position: absolute; top: calc(100% + 4px); left: 0; width: min(380px, calc(100vw - 32px)); z-index: 30;
     background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px;
@@ -188,7 +188,7 @@
       <h1 id="t-title"></h1>
       <button type="button" id="lang-toggle" class="lang-toggle"></button>
     </div>
-    <p><span id="t-intro"></span> <span id="updated"></span> Â· <a href="data/por_reports.csv" download id="t-download"></a></p>
+    <p><span id="t-intro"></span> <span id="updated"></span> · <a href="data/por_reports.csv" download id="t-download"></a></p>
     <p class="notice" id="t-notice" role="note"></p>
   </header>
 
@@ -203,14 +203,14 @@
   <p class="search-hint" id="search-hint"></p>
   <div class="chips" id="chips"></div>
 
-  <div id="app"><p class="muted">Loading dataâ€¦ / Chargement des donnÃ©esâ€¦</p></div>
+  <div id="app"><p class="muted">Loading data… / Chargement des données…</p></div>
 
-  <footer><p id="t-footer"></p><p><span id="t-version"></span> Â· <a id="t-changelog" href="changelog.html"></a> Â· <a id="t-disclaimer" href="disclaimer.html"></a> Â· Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada" lang="en">Open Government Licence â€“ Canada</a> / Contient des informations visÃ©es par la <a href="https://ouvert.canada.ca/fr/licence-du-gouvernement-ouvert-canada" lang="fr">Licence du gouvernement ouvert â€“ Canada</a>.</p></footer>
+  <footer><p id="t-footer"></p><p><span id="t-version"></span> · <a id="t-changelog" href="changelog.html"></a> · <a id="t-disclaimer" href="disclaimer.html"></a> · Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada" lang="en">Open Government Licence – Canada</a> / Contient des informations visées par la <a href="https://ouvert.canada.ca/fr/licence-du-gouvernement-ouvert-canada" lang="fr">Licence du gouvernement ouvert – Canada</a>.</p></footer>
 </div>
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const VERSION = "0.16"; // each release adds 0.01 (0.11, 0.12, ...); see changelog.html and CHANGELOG.md
+const VERSION = "0.17"; // each release adds 0.01 (0.11, 0.12, ...); see changelog.html and CHANGELOG.md
 const CSV_URL = "data/por_reports.csv";
 const TEXT_URL = "data/search_text.json";
 const NEW_DAYS = 30;
@@ -229,13 +229,13 @@ const T = {
     intro: `Reports from the <a href="${LAC}" target="_blank" rel="noopener">Library and Archives Canada archive</a>, with suppliers and budgets from <a href="${OPEN.en}" target="_blank" rel="noopener">open.canada.ca</a> and the reports themselves. Refreshed daily.`,
     updated: d => `Data updated ${d}.`,
     download: "Download CSV",
-    toggle: "FranÃ§ais", toggleLang: "fr",
+    toggle: "Français", toggleLang: "fr",
     search: 'Keywords: e.g. vaccine, housing, "climate change"', searchLabel: "Keyword search",
     hint: "Searches titles, POR numbers, suppliers and an excerpt of each report, in English and French. All words must match; use quotes for an exact phrase.",
-    hintLoading: " (report excerpts loadingâ€¦)",
+    hintLoading: " (report excerpts loading…)",
     dept: "Department", depts: "departments", allDepts: "All departments",
     firm: "Research firm", firms: "firms", allFirms: "All research firms",
-    find: x => `Find a ${x.toLowerCase()}â€¦`, selectShown: "Select shown", clear: "Clear", noMatch: "No matches",
+    find: x => `Find a ${x.toLowerCase()}…`, selectShown: "Select shown", clear: "Clear", noMatch: "No matches",
     from: y => "From " + y, to: y => "To " + y, fromLabel: "From year", toLabel: "To year",
     reset: "Reset", remove: x => "Remove " + x, unknown: "(Unknown)",
     studies: "Studies", studiesSub: "research projects",
@@ -252,9 +252,9 @@ const T = {
     noData: "No data for these filters",
     nStudies: n => `<b>${n}</b> studies`, withBudget: (a, b) => `${a} of ${b} studies have a budget`,
     knownBudget: m => `${m} known budget`,
-    reports: "Reports", nReports: n => `Â· ${n} reports`, perPage: "Reports per page",
+    reports: "Reports", nReports: n => `· ${n} reports`, perPage: "Reports per page",
     cols: { year: "Year", firstSeen: "First seen", por: "POR #", title: "Title", dept: "Department", sup: "Supplier", budget: "Budget", files: "Files" },
-    fromReport: "from report", corrected: "corrected", isNew: "New", onlyIn: "French only", otherLang: "FranÃ§ais",
+    fromReport: "from report", corrected: "corrected", isNew: "New", onlyIn: "French only", otherLang: "Français",
     noRows: "No reports match these filters.",
     page: (a, b) => `Page ${a} of ${b}`, prev: "Previous", next: "Next",
     summary: "Summary", data: "Data", files: "Files",
@@ -264,42 +264,42 @@ const T = {
   fr: {
     pageTitle: "Explorateur des rapports de ROP (non officiel)",
     title: "Explorateur des rapports de recherche sur l'opinion publique (non officiel)",
-    notice: `<strong>DonnÃ©es non officielles, compilÃ©es de faÃ§on indÃ©pendante.</strong> Elles peuvent contenir des erreurs; veuillez les vÃ©rifier auprÃ¨s des sources officielles. <a href="disclaimer.html#lang=fr">Lire l'avis de non-responsabilitÃ© complet</a>`,
-    disclaimer: "Avis de non-responsabilitÃ©", version: v => "Version " + v, changelog: "NouveautÃ©s",
-    intro: `Rapports tirÃ©s des <a href="${LAC}" target="_blank" rel="noopener">archives de BibliothÃ¨que et Archives Canada</a>, avec les fournisseurs et les budgets provenant de <a href="${OPEN.fr}" target="_blank" rel="noopener">ouvert.canada.ca</a> et des rapports eux-mÃªmes. Mis Ã  jour chaque jour.`,
-    updated: d => `DonnÃ©es mises Ã  jour le ${d}.`,
-    download: "TÃ©lÃ©charger le CSV",
+    notice: `<strong>Données non officielles, compilées de façon indépendante.</strong> Elles peuvent contenir des erreurs; veuillez les vérifier auprès des sources officielles. <a href="disclaimer.html#lang=fr">Lire l'avis de non-responsabilité complet</a>`,
+    disclaimer: "Avis de non-responsabilité", version: v => "Version " + v, changelog: "Nouveautés",
+    intro: `Rapports tirés des <a href="${LAC}" target="_blank" rel="noopener">archives de Bibliothèque et Archives Canada</a>, avec les fournisseurs et les budgets provenant de <a href="${OPEN.fr}" target="_blank" rel="noopener">ouvert.canada.ca</a> et des rapports eux-mêmes. Mis à jour chaque jour.`,
+    updated: d => `Données mises à jour le ${d}.`,
+    download: "Télécharger le CSV",
     toggle: "English", toggleLang: "en",
-    search: 'Mots clÃ©s : p. ex. vaccin, logement, Â« changements climatiques Â»', searchLabel: "Recherche par mots clÃ©s",
-    hint: "Cherche dans les titres, les numÃ©ros de ROP, les fournisseurs et un extrait de chaque rapport, en franÃ§ais et en anglais. Tous les mots doivent correspondre; utilisez des guillemets pour une expression exacte.",
-    hintLoading: " (chargement des extraitsâ€¦)",
-    dept: "MinistÃ¨re", depts: "ministÃ¨res", allDepts: "Tous les ministÃ¨res",
+    search: 'Mots clés : p. ex. vaccin, logement, « changements climatiques »', searchLabel: "Recherche par mots clés",
+    hint: "Cherche dans les titres, les numéros de ROP, les fournisseurs et un extrait de chaque rapport, en français et en anglais. Tous les mots doivent correspondre; utilisez des guillemets pour une expression exacte.",
+    hintLoading: " (chargement des extraits…)",
+    dept: "Ministère", depts: "ministères", allDepts: "Tous les ministères",
     firm: "Firme de recherche", firms: "firmes", allFirms: "Toutes les firmes de recherche",
-    find: x => `Chercher un ${x.toLowerCase()}â€¦`, selectShown: "Tout sÃ©lectionner", clear: "Effacer", noMatch: "Aucun rÃ©sultat",
-    from: y => "De " + y, to: y => "Ã€ " + y, fromLabel: "AnnÃ©e de dÃ©but", toLabel: "AnnÃ©e de fin",
-    reset: "RÃ©initialiser", remove: x => "Retirer " + x, unknown: "(Inconnu)",
-    studies: "Ã‰tudes", studiesSub: "projets de recherche",
-    budgetTotal: "Budget connu, total", budgetSub: (a, b) => `${a} des ${b} Ã©tudes ont un budget`,
-    firmsTile: "Firmes de recherche", firmsSub: n => `nommÃ©es pour ${n} Ã©tudes`,
-    deptsTile: "MinistÃ¨res", deptsSub: "ayant commandÃ© des Ã©tudes",
-    years: "AnnÃ©es couvertes", yearsSub: "selon le dossier d'archives",
-    added: n => `AjoutÃ©es depuis ${n} jours`, tracking: d => "suivi depuis le " + d,
-    viewNew: "Afficher les rapports rÃ©cemment ajoutÃ©s", viewAll: "Afficher tous les rapports",
-    cYear: "Ã‰tudes par annÃ©e", cYearHint: "Cliquez sur une barre pour n'afficher que cette annÃ©e; cliquez de nouveau pour tout afficher.",
-    cBudget: "Budget connu par annÃ©e", cBudgetHint: "Valeur des contrats des Ã©tudes au budget connu.",
-    cDept: "Principaux ministÃ¨res selon le nombre d'Ã©tudes", cDeptHint: "Tient compte de tous les filtres. Cliquez sur une barre pour ajouter ou retirer ce ministÃ¨re du filtre.",
-    cFirm: "Principales firmes selon le nombre d'Ã©tudes", cFirmHint: "Tient compte de tous les filtres. Cliquez sur une barre pour ajouter ou retirer cette firme du filtre.",
-    noData: "Aucune donnÃ©e pour ces filtres",
-    nStudies: n => `<b>${n}</b> Ã©tudes`, withBudget: (a, b) => `${a} des ${b} Ã©tudes ont un budget`,
+    find: x => `Chercher un ${x.toLowerCase()}…`, selectShown: "Tout sélectionner", clear: "Effacer", noMatch: "Aucun résultat",
+    from: y => "De " + y, to: y => "À " + y, fromLabel: "Année de début", toLabel: "Année de fin",
+    reset: "Réinitialiser", remove: x => "Retirer " + x, unknown: "(Inconnu)",
+    studies: "Études", studiesSub: "projets de recherche",
+    budgetTotal: "Budget connu, total", budgetSub: (a, b) => `${a} des ${b} études ont un budget`,
+    firmsTile: "Firmes de recherche", firmsSub: n => `nommées pour ${n} études`,
+    deptsTile: "Ministères", deptsSub: "ayant commandé des études",
+    years: "Années couvertes", yearsSub: "selon le dossier d'archives",
+    added: n => `Ajoutées depuis ${n} jours`, tracking: d => "suivi depuis le " + d,
+    viewNew: "Afficher les rapports récemment ajoutés", viewAll: "Afficher tous les rapports",
+    cYear: "Études par année", cYearHint: "Cliquez sur une barre pour n'afficher que cette année; cliquez de nouveau pour tout afficher.",
+    cBudget: "Budget connu par année", cBudgetHint: "Valeur des contrats des études au budget connu.",
+    cDept: "Principaux ministères selon le nombre d'études", cDeptHint: "Tient compte de tous les filtres. Cliquez sur une barre pour ajouter ou retirer ce ministère du filtre.",
+    cFirm: "Principales firmes selon le nombre d'études", cFirmHint: "Tient compte de tous les filtres. Cliquez sur une barre pour ajouter ou retirer cette firme du filtre.",
+    noData: "Aucune donnée pour ces filtres",
+    nStudies: n => `<b>${n}</b> études`, withBudget: (a, b) => `${a} des ${b} études ont un budget`,
     knownBudget: m => `${m} de budget connu`,
-    reports: "Rapports", nReports: n => `Â· ${n} rapports`, perPage: "Rapports par page",
-    cols: { year: "AnnÃ©e", firstSeen: "PremiÃ¨re apparition", por: "NÂº ROP", title: "Titre", dept: "MinistÃ¨re", sup: "Fournisseur", budget: "Budget", files: "Fichiers" },
-    fromReport: "selon le rapport", corrected: "corrigÃ©", isNew: "Nouveau", onlyIn: "Anglais seulement", otherLang: "English",
-    noRows: "Aucun rapport ne correspond Ã  ces filtres.",
-    page: (a, b) => `Page ${a} de ${b}`, prev: "PrÃ©cÃ©dent", next: "Suivant",
-    summary: "Sommaire", data: "DonnÃ©es", files: "Fichiers",
-    footer: "Les budgets sont des valeurs de contrat : tirÃ©es des donnÃ©es ouvertes de SPAC lorsqu'elles existent (exercices 2015-2016 et suivants, additionnÃ©s sur tous les exercices), sinon telles qu'indiquÃ©es dans le rapport, avec quelques corrections vÃ©rifiÃ©es. Un contrat commun Ã  plusieurs Ã©tudes n'est comptÃ© qu'une fois dans les totaux. Les rapports antÃ©rieurs Ã  2014 environ indiquent rarement une valeur; les totaux ne portent donc que sur les Ã©tudes dont le budget est connu. Les Ã©tudes publiÃ©es seulement en anglais sont affichÃ©es en anglais.",
-    loadError: (u, e) => `Impossible de charger <code>${u}</code> (${e}). Si vous avez ouvert ce fichier directement depuis le disque, servez plutÃ´t le dossier, p. ex. <code>python -m http.server</code>.`,
+    reports: "Rapports", nReports: n => `· ${n} rapports`, perPage: "Rapports par page",
+    cols: { year: "Année", firstSeen: "Première apparition", por: "Nº ROP", title: "Titre", dept: "Ministère", sup: "Fournisseur", budget: "Budget", files: "Fichiers" },
+    fromReport: "selon le rapport", corrected: "corrigé", isNew: "Nouveau", onlyIn: "Anglais seulement", otherLang: "English",
+    noRows: "Aucun rapport ne correspond à ces filtres.",
+    page: (a, b) => `Page ${a} de ${b}`, prev: "Précédent", next: "Suivant",
+    summary: "Sommaire", data: "Données", files: "Fichiers",
+    footer: "Les budgets sont des valeurs de contrat : tirées des données ouvertes de SPAC lorsqu'elles existent (exercices 2015-2016 et suivants, additionnés sur tous les exercices), sinon telles qu'indiquées dans le rapport, avec quelques corrections vérifiées. Un contrat commun à plusieurs études n'est compté qu'une fois dans les totaux. Les rapports antérieurs à 2014 environ indiquent rarement une valeur; les totaux ne portent donc que sur les études dont le budget est connu. Les études publiées seulement en anglais sont affichées en anglais.",
+    loadError: (u, e) => `Impossible de charger <code>${u}</code> (${e}). Si vous avez ouvert ce fichier directement depuis le disque, servez plutôt le dossier, p. ex. <code>python -m http.server</code>.`,
   },
 };
 let L = "en";
@@ -336,7 +336,7 @@ function moneyShort(n) {
   return `$${num}${u}`;
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const fold = s => s.normalize("NFD").replace(/[Ì€-Í¯]/g, "").toLowerCase();
+const fold = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const dateText = iso => new Date(iso + "T12:00:00").toLocaleDateString(loc(), { year: "numeric", month: "long", day: "numeric" });
 const tip = $("tip");
 function showTip(e, html) {
@@ -400,7 +400,7 @@ const firmName = f => f === UNKNOWN ? t().unknown : f;
 
 // ---------- keyword search ----------
 function parseQuery(q) {
-  const terms = []; const re = /"([^"]+)"|Â«\s*([^Â»]+?)\s*Â»|(\S+)/g; let m;
+  const terms = []; const re = /"([^"]+)"|«\s*([^»]+?)\s*»|(\S+)/g; let m;
   while ((m = re.exec(q))) { const x = fold((m[1] || m[2] || m[3]).trim()); if (x) terms.push(x); }
   return terms;
 }
@@ -421,7 +421,7 @@ function snippet(s, terms) {
     for (const x of terms) { const i = f.indexOf(x); if (i >= 0 && (at < 0 || i < at)) { at = i; len = x.length; } }
     if (at < 0) continue;
     const start = Math.max(0, at - 90), end = Math.min(ex.length, at + len + 140);
-    return highlight((start > 0 ? "â€¦" : "") + ex.slice(start, end) + (end < ex.length ? "â€¦" : ""), terms);
+    return highlight((start > 0 ? "…" : "") + ex.slice(start, end) + (end < ex.length ? "…" : ""), terms);
   }
   return "";
 }
@@ -532,7 +532,7 @@ function barList(el, items, { fmtVal, tipHtml, onPick, isActive, label }) {
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">`;
   items.forEach((d, i) => {
     const y = i * rowH + 3, w = (d.v / max) * (W - m.l - m.r), h = rowH - 8;
-    const name = d.label.length > 34 ? d.label.slice(0, 33) + "â€¦" : d.label;
+    const name = d.label.length > 34 ? d.label.slice(0, 33) + "…" : d.label;
     s += `<g class="row"><text class="lbl" x="${m.l - 8}" y="${y + h - 4}" text-anchor="end">${esc(name)}</text>`;
     s += `<path class="bar${isActive(d.k) ? " active" : ""}" d="${roundRight(m.l, y, Math.max(w, 1), h, Math.min(4, h / 2, Math.max(w, 1)))}"/>`;
     s += `<text x="${m.l + w + 6}" y="${y + h - 4}">${fmtVal(d.v)}</text>`;
@@ -556,7 +556,7 @@ function renderChips() {
     ...[...state.depts].map(k => ({ t: deptName(k), x: () => state.depts.delete(k) })),
     ...[...state.sups].map(k => ({ t: firmName(k), x: () => state.sups.delete(k) })),
   ];
-  $("chips").innerHTML = chips.map((c, i) => `<span class="chip">${esc(c.t)}<button type="button" data-i="${i}" aria-label="${esc(t().remove(c.t))}">Ã—</button></span>`).join("");
+  $("chips").innerHTML = chips.map((c, i) => `<span class="chip">${esc(c.t)}<button type="button" data-i="${i}" aria-label="${esc(t().remove(c.t))}">×</button></span>`).join("");
   $("chips").querySelectorAll("button").forEach(b => b.onclick = () => { chips[+b.dataset.i].x(); update(); });
 }
 function update() { state.page = 0; msDept.sync(); msSup.sync(); renderChips(); render(); writeHash(); }
@@ -591,7 +591,7 @@ function render() {
       <div class="tile"><div class="label">${x.budgetTotal}</div><div class="value">${moneyShort(totalBudget)}</div><div class="sub">${x.budgetSub(fmt(withBudget.length), fmt(st.length))}</div></div>
       <div class="tile"><div class="label">${x.firmsTile}</div><div class="value">${fmt(firms.size)}</div><div class="sub">${x.firmsSub(fmt(st.filter(s => s.firm).length))}</div></div>
       <div class="tile"><div class="label">${x.deptsTile}</div><div class="value">${fmt(depts.size)}</div><div class="sub">${x.deptsSub}</div></div>
-      <div class="tile"><div class="label">${x.years}</div><div class="value">${years.length ? Math.min(...years) + "â€“" + Math.max(...years) : "â€”"}</div><div class="sub">${x.yearsSub}</div></div>
+      <div class="tile"><div class="label">${x.years}</div><div class="value">${years.length ? Math.min(...years) + "–" + Math.max(...years) : "—"}</div><div class="sub">${x.yearsSub}</div></div>
       <div class="tile"><div class="label">${x.added(NEW_DAYS)}</div><div class="value"><button type="button" class="value-button" id="new-count" aria-label="${state.newOnly ? x.viewAll : x.viewNew}" aria-pressed="${state.newOnly}">${fmt(newCount)}</button></div><div class="sub">${BASELINE ? x.tracking(dateText(BASELINE)) : ""}</div></div>
     </div>
     <div class="grid2">
@@ -637,11 +637,11 @@ function render() {
   const sumBy = (arr, key, k) => budgetSum(arr.filter(s => key(s) === k));
   barList($("c-dept"), top(count(deptSt, s => s.dept), deptName), {
     label: x.cDept, fmtVal: fmt, isActive: k => state.depts.has(k),
-    tipHtml: d => `${esc(d.label)}<br>${x.nStudies(fmt(d.v))} Â· ${x.knownBudget(money(sumBy(deptSt, s => s.dept, d.k)))}`,
+    tipHtml: d => `${esc(d.label)}<br>${x.nStudies(fmt(d.v))} · ${x.knownBudget(money(sumBy(deptSt, s => s.dept, d.k)))}`,
     onPick: k => { toggle(state.depts, k); update(); } });
   barList($("c-sup"), top(count(supSt, s => s.firm), firmName), {
     label: x.cFirm, fmtVal: fmt, isActive: k => state.sups.has(k),
-    tipHtml: d => `${esc(d.label)}<br>${x.nStudies(fmt(d.v))} Â· ${x.knownBudget(money(sumBy(supSt, s => s.firm, d.k)))}`,
+    tipHtml: d => `${esc(d.label)}<br>${x.nStudies(fmt(d.v))} · ${x.knownBudget(money(sumBy(supSt, s => s.firm, d.k)))}`,
     onPick: k => { toggle(state.sups, k); update(); } });
 
   // Table
@@ -674,17 +674,17 @@ function render() {
     const isNew = BASELINE && s.firstSeen > BASELINE && s.firstSeen >= cutoff;
     const fallback = r.language && r.language !== L.toUpperCase();
     const snip = snippet(s, terms);
-    const budget = s.budget > 0 ? `${money(s.budget)}${s.budgetSource === "report" || s.budgetSource === "correction" ? `<div class="muted" style="font-size:11px">${s.budgetSource === "report" ? x.fromReport : x.corrected}</div>` : ""}` : '<span class="muted">â€”</span>';
+    const budget = s.budget > 0 ? `${money(s.budget)}${s.budgetSource === "report" || s.budgetSource === "correction" ? `<div class="muted" style="font-size:11px">${s.budgetSource === "report" ? x.fromReport : x.corrected}</div>` : ""}` : '<span class="muted">—</span>';
     return `<tr>
       <td class="num">${esc(s.year)}</td>
-      <td class="num">${highlight(s.por || "â€”", terms)}</td>
+      <td class="num">${highlight(s.por || "—", terms)}</td>
       <td class="title"${r.language ? ` lang="${r.language.toLowerCase()}"` : ""}>${link(r.report_url, highlight(r.title, terms))}
         ${fallback ? `<span class="badge">${x.onlyIn}</span>` : ""} ${isNew ? `<span class="badge new">${x.isNew}</span>` : ""}${snip ? `<div class="snip">${snip}</div>` : ""}</td>
       <td class="dept">${esc(deptName(s.dept))}</td>
-      <td class="sup">${s.supplier ? highlight(s.supplier, terms) : '<span class="muted">â€”</span>'}</td>
+      <td class="sup">${s.supplier ? highlight(s.supplier, terms) : '<span class="muted">—</span>'}</td>
       <td class="num money">${budget}</td>
       <td class="files">${files(s, r)}</td>
-      <td class="num">${s.firstSeen ? esc(dateText(s.firstSeen)) : '<span class="muted">â€”</span>'}</td></tr>`;
+      <td class="num">${s.firstSeen ? esc(dateText(s.firstSeen)) : '<span class="muted">—</span>'}</td></tr>`;
   }).join("") || `<tr><td colspan="8" class="muted">${x.noRows}</td></tr>`;
   $("new-count").onclick = () => {
     state.newOnly = !state.newOnly;
@@ -700,7 +700,7 @@ function render() {
   $("size").onchange = e => { state.size = +e.target.value; state.page = 0; render(); writeHash(); };
   document.querySelectorAll("th[data-s]").forEach(th => {
     const s = th.dataset.s;
-    th.textContent = th.textContent.replace(/ [â–²â–¼]$/, "") + (s === key ? (dir > 0 ? " â–²" : " â–¼") : "");
+    th.textContent = th.textContent.replace(/ [▲▼]$/, "") + (s === key ? (dir > 0 ? " ▲" : " ▼") : "");
     th.onclick = () => { state.dir = state.sort === s ? -state.dir : (s === "year" || s === "budget" ? -1 : 1); state.sort = s; render(); };
   });
 }

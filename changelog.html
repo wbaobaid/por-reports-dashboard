@@ -93,6 +93,18 @@
 // Version history, newest first, in the Keep a Changelog style. Each release adds 0.01: 0.11, 0.12, 0.13...
 // When releasing: add an entry here, in CHANGELOG.md, and update VERSION in index.html.
 const RELEASES = [
+  { v: "0.17", date: "2026-12-09", changes: {
+    fixed: [
+      ["The dashboard failed to load because of a character-encoding error introduced in an edit.",
+       "Le tableau de bord ne se chargeait plus à cause d'une erreur d'encodage des caractères introduite lors d'une modification."],
+    ],
+    added: [
+      ["\"First seen\" column: the date each report was first found in the archive.",
+       "Colonne « Première apparition » : la date à laquelle chaque rapport a été trouvé pour la première fois dans les archives."],
+      ["Click the \"Added in last 30 days\" number to list only those reports; click again to show all.",
+       "Cliquez sur le nombre « Ajoutées depuis 30 jours » pour n'afficher que ces rapports; cliquez de nouveau pour tout afficher."],
+    ],
+  } },
   { v: "0.16", date: "2026-12-03", changes: {
     fixed: [
       ["More budgets and suppliers are read from the reports: \"Contracted Value\", \"Valeur de contrat\", \"Nom des fournisseurs\" and firm names with or without accents (such as Léger) are now recognized.",

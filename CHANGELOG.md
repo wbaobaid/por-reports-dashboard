@@ -10,6 +10,15 @@ are not versions. Versions track changes to the dashboard and the data collectio
 
 A bilingual version of this log is on the dashboard's "What's new" page (`changelog.html`).
 
+## [0.17] - 2026-12-09
+
+### Fixed
+- The dashboard failed to load because of a character-encoding error introduced in an edit.
+
+### Added
+- "First seen" column: the date each report was first found in the archive.
+- Click the "Added in last 30 days" number to list only those reports; click again to show all.
+
 ## [0.16] - 2026-12-03
 
 ### Fixed
@@ -82,7 +91,8 @@ A bilingual version of this log is on the dashboard's "What's new" page (`change
 - Dashboard with summary tiles, studies-per-year and top-departments charts,
   filters, and a searchable list of reports.
 
-[0.16]: https://github.com/wbaobaid/por-reports-dashboard/tree/main
+[0.17]: https://github.com/wbaobaid/por-reports-dashboard/tree/main
+[0.16]: https://github.com/wbaobaid/por-reports-dashboard/tree/a08999a
 [0.15]: https://github.com/wbaobaid/por-reports-dashboard/tree/896122b
 [0.14]: https://github.com/wbaobaid/por-reports-dashboard/tree/89986c0
 [0.13]: https://github.com/wbaobaid/por-reports-dashboard/tree/014d20e
