@@ -84,7 +84,7 @@ When you edit a file:
 ## 4. Releasing a new version, step by step
 
 **Every change that users can see is a release.** Versions go up by **0.01**: 0.11, 0.12, … 0.17, 0.18, 0.19, … **This is not SemVer.** Never jump numbers or use 0.17.1.
-- **Current version: 0.17** (2026-12-09).
+- **Current version: 0.18** (2026-12-09).
 - **Version 1.0** is reserved for the first stable release, which the owner will decide.
 - **Daily data updates are not versions.**
 
