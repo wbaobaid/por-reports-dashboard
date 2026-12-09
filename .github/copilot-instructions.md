@@ -231,7 +231,7 @@ Check GitHub Issues before starting related work:
 - **#2:** ChatGPT review, sorted by priority. The "Do first" data-safety items are proposed for the next version.
 - **#3:** Gemini review: merge renamed departments, automated tests, older budgets from the PSPC annual reports.
 - **#4:** tile counting qualitative vs quantitative studies.
-- **#5:** supplier corrections waiting to be applied: Ipsos Reid, Harris/Decima ×2, TNS Canadian Facts.
+- **#9:** Industry Canada/ISED audit; 127 Industry Canada groups still lack budgets.
 
 ## 10. Starter prompt for Copilot
 
