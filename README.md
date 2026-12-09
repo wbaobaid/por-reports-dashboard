@@ -39,6 +39,8 @@ page). Filters are kept in the page address, so a filtered view can be shared as
 | `scraper.py` | Crawls the archive (departments, then years, then reports) and writes `data/por_reports.csv` |
 | `details.py` | Adds supplier, budget and contract number to the CSV (open data + report files) and writes `data/search_text.json` |
 | `.github/workflows/update-data.yml` | Runs both scripts every day at 09:17 UTC and commits the data when it changes |
+| `.github/workflows/check-site.yml` | Runs on every change to a page: fails if text was saved in the wrong encoding or a page script no longer parses |
+| `.github/copilot-instructions.md` | Rules for GitHub Copilot and other AI assistants editing this repository (encoding, bilingual text, versions, data) |
 | `disclaimer.html` | The bilingual disclaimer page, linked from the dashboard |
 | `changelog.html` | The bilingual "What's new" page: every version and what changed |
 | `CHANGELOG.md` | The same version history, in English |

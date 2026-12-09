@@ -1,0 +1,23 @@
+# Editors and AI tools that read this file will save in UTF-8 (see .github/copilot-instructions.md)
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{html,css,js,yml,yaml,json}]
+indent_style = space
+indent_size = 2
+
+[*.py]
+indent_style = space
+indent_size = 4
+
+[*.md]
+trim_trailing_whitespace = false
+
+[data/**]
+insert_final_newline = unset
+trim_trailing_whitespace = unset

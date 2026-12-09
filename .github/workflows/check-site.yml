@@ -1,0 +1,49 @@
+name: Check site files
+
+# Catches the two problems that would break the dashboard:
+#   - text saved in the wrong encoding (UTF-8 read as Windows-1252: "Ã©", "â€¦" ...)
+#   - a page script that no longer parses (the dashboard would show nothing)
+on:
+  push:
+    paths: ["**.html", ".github/workflows/check-site.yml"]
+  pull_request:
+    paths: ["**.html", ".github/workflows/check-site.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check encoding and scripts
+        run: |
+          node - <<'EOF'
+          const fs = require("fs");
+          // Sequences that only appear when UTF-8 text was decoded as Windows-1252
+          const BAD = ["Ã", "Â", "â€", "Ì€", "Í¯"];
+          let failed = false;
+          for (const f of fs.readdirSync(".").filter(f => f.endsWith(".html"))) {
+            const buf = fs.readFileSync(f);
+            if (buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf) { console.log(`::error file=${f}::file starts with a byte-order mark; save as UTF-8 without BOM`); failed = true; }
+            const s = buf.toString("utf8");
+            if (s.includes("�")) { console.log(`::error file=${f}::file is not valid UTF-8`); failed = true; }
+            s.split("\n").forEach((line, i) => {
+              const hit = BAD.find(b => line.includes(b));
+              if (hit) { console.log(`::error file=${f},line=${i + 1}::garbled character "${hit}" (wrong encoding): ${line.trim().slice(0, 100)}`); failed = true; }
+            });
+            for (const m of s.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+              try { new Function(m[1]); }
+              catch (e) { console.log(`::error file=${f}::page script does not parse: ${e.message}`); failed = true; }
+            }
+            console.log(`${f}: checked`);
+          }
+          if (failed) { console.log("See .github/copilot-instructions.md, section 1."); process.exit(1); }
+          console.log("All pages OK");
+          EOF
