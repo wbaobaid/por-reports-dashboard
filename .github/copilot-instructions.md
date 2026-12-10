@@ -2,7 +2,7 @@
 
 This repository is the **Public Opinion Research Reports Explorer (unofficial)**:
 - **Data:** a daily-updated CSV of every Government of Canada public opinion research (POR) report in the Library and Archives Canada (LAC) archive, enriched with suppliers and budgets.
-- **Dashboard:** a bilingual (English/French) static dashboard on GitHub Pages, at https://wbaobaid.github.io/por-reports-dashboard/
+- **Dashboard:** a bilingual (English/French) static dashboard, hosted free on Cloudflare Workers at https://ca.por-rop.workers.dev (GitHub Pages copy: https://wbaobaid.github.io/por-reports-dashboard/)
 
 **Read this whole file before changing anything.** GitHub Copilot loads it automatically for this repository. When a rule here changes, update this file in the same commit.
 
@@ -188,7 +188,8 @@ https://epe.lac-bac.gc.ca/100/200/301/pwgsc-tpsgc/por-ef/<dept>/<year>/<folder>/
   - Runs on every push or pull request that changes an `.html` file.
   - It **fails** if a page has garbled characters, a BOM or invalid UTF-8, or a page script that doesn't parse.
   - **Don't disable it or weaken it.** If it fails, fix the file. The error message names the file and line.
-- **GitHub Pages:** each push to `main` publishes the site within a few minutes. The "pages build and deployment" run in the Actions tab shows progress.
+- **Cloudflare Workers:** each push to `main` redeploys https://ca.por-rop.workers.dev within a minute or two. Progress is in the Cloudflare project's *Deployments* tab, not in GitHub Actions. No config file is needed in the repository: don't add a `wrangler.toml` or a build step.
+- **GitHub Pages** (backup copy, if still turned on): each push to `main` publishes it within a few minutes. The "pages build and deployment" run in the Actions tab shows progress.
 
 ## 8. Things that are easy to forget (owner checklist)
 
@@ -206,8 +207,9 @@ https://epe.lac-bac.gc.ca/100/200/301/pwgsc-tpsgc/por-ef/<dept>/<year>/<folder>/
 - [ ] Glance at Issues for new error reports from visitors. The disclaimer sends people there.
 
 **Settings that must stay as they are:**
+- [ ] **Cloudflare project "ca"** stays connected to `main` with an empty build command. After the daily data commit, its *Deployments* tab should show a new "Ready" row. Don't turn on Zero Trust/Access: it would put a sign-in screen in front of the public site.
 - [ ] **Repository is public.** GitHub Pages on a free account needs a public repository.
-- [ ] **Settings → Pages:** "Deploy from a branch", `main`, `/ (root)`.
+- [ ] **Settings → Pages** (only if keeping the GitHub Pages copy): "Deploy from a branch", `main`, `/ (root)`.
 - [ ] **If the daily job ever fails at "git push" with a permission error:** check Settings → Actions → General → Workflow permissions. The workflow asks for write access itself, so this is normally fine.
 - [ ] **Only you have write access.** Visitors can read and open issues but can't change anything.
 

@@ -94,9 +94,16 @@ supplier or budget is still blank.
 
 ## Setup
 
-1. **Turn on GitHub Pages:** *Settings → Pages → Build and deployment → Source:
-   Deploy from a branch → `main` / `(root)`*. The dashboard is then at
-   `https://<your-user>.github.io/<repo-name>/`.
+The live dashboard is at **https://ca.por-rop.workers.dev**, hosted free on Cloudflare
+Workers.
+
+1. **Hosting on Cloudflare (current):** a Cloudflare Workers project connected to this
+   repository's `main` branch, with no build step. Each push to `main`, including the
+   daily data commit, redeploys the site within a minute or two. The project's
+   *Deployments* tab shows each build ("Ready" means it worked).
+   - **Alternative, GitHub Pages:** *Settings → Pages → Build and deployment → Source:
+     Deploy from a branch → `main` / `(root)`*. The dashboard is then at
+     `https://<your-user>.github.io/<repo-name>/`.
 2. **Run it once by hand** if you like: *Actions → Update POR reports CSV → Run workflow*.
 
 GitHub pauses scheduled workflows in repositories that have had no activity for
