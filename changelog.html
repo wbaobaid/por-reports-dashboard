@@ -92,7 +92,14 @@
 <script>
 // Version history, newest first, in the Keep a Changelog style. Each release adds 0.01: 0.11, 0.12, 0.13...
 // When releasing: add an entry here, in CHANGELOG.md, and update VERSION in index.html.
-const RELEASES = [   { v: "0.18", date: "2026-12-09", changes: {     added: [       ["Verified supplier, budget and contract-number corrections for reports from 2010–2025.", "Corrections vérifiées des fournisseurs, budgets et numéros de contrat de rapports de 2010 à 2025."],     ],   } },
+const RELEASES = [
+  { v: "0.19", date: "2026-12-17", changes: {
+    fixed: [
+      ["Research firms that appear under several spellings, or under both an English and a French name (for example Phase 5, Decima and Circum), are now counted once, so the number of research firms is more accurate.",
+       "Les firmes de recherche qui apparaissent sous plusieurs graphies, ou sous un nom anglais et un nom français (par exemple Phase 5, Décima et Circum), sont maintenant comptées une seule fois. Le nombre de firmes de recherche est donc plus exact."],
+    ],
+  } },
+  { v: "0.18", date: "2026-12-09", changes: {     added: [       ["Verified supplier, budget and contract-number corrections for reports from 2010–2025.", "Corrections vérifiées des fournisseurs, budgets et numéros de contrat de rapports de 2010 à 2025."],     ],   } },
   { v: "0.17", date: "2026-12-09", changes: {
     fixed: [
       ["The dashboard failed to load because of a character-encoding error introduced in an edit.",

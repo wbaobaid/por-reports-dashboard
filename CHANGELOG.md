@@ -10,6 +10,13 @@ are not versions. Versions track changes to the dashboard and the data collectio
 
 A bilingual version of this log is on the dashboard's "What's new" page (`changelog.html`).
 
+## [0.19] - 2026-12-17
+
+### Fixed
+- Research firms that appear under several spellings, or under both an English and a French
+  name (for example Phase 5, Decima and Circum), are now counted once, so the number of
+  research firms is more accurate.
+
 ## [0.18] - 2026-12-09
 
 ### Added
@@ -96,6 +103,8 @@ A bilingual version of this log is on the dashboard's "What's new" page (`change
 - Dashboard with summary tiles, studies-per-year and top-departments charts,
   filters, and a searchable list of reports.
 
+[0.19]: https://github.com/wbaobaid/por-reports-dashboard/tree/main
+[0.18]: https://github.com/wbaobaid/por-reports-dashboard/tree/fd4b313
 [0.17]: https://github.com/wbaobaid/por-reports-dashboard/tree/4a5cbc0
 [0.16]: https://github.com/wbaobaid/por-reports-dashboard/tree/a08999a
 [0.15]: https://github.com/wbaobaid/por-reports-dashboard/tree/896122b
@@ -103,5 +112,3 @@ A bilingual version of this log is on the dashboard's "What's new" page (`change
 [0.13]: https://github.com/wbaobaid/por-reports-dashboard/tree/014d20e
 [0.12]: https://github.com/wbaobaid/por-reports-dashboard/tree/767bc01
 [0.11]: https://github.com/wbaobaid/por-reports-dashboard/tree/cebe284
-
-[0.18]: https://github.com/wbaobaid/por-reports-dashboard/tree/main

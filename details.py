@@ -36,7 +36,7 @@ import tempfile
 import unicodedata
 import time
 import zipfile
-from collections import defaultdict
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
 import requests
@@ -254,6 +254,15 @@ FIRM_GROUPS = [
     (r"\bnrg\b", "NRG Research Group"), (r"\bgpc\b", "GPC Research"), (r"big village", "Big Village"),
     (r"yellow house", "Yellow House"), (r"kelly sears", "Kelly Sears Consulting Group"),
     (r"antima", "Antima Group"), (r"d-?code", "D-Code"), (r"career\s?joy", "CareerJoy"),
+    (r"phase.?5", "Phase 5"), (r"circum", "Circum Network"), (r"western opinion", "Western Opinion Research"),
+    (r"omnifacts|bristol group", "Bristol Omnifacts Research"), (r"goss gilroy", "Goss Gilroy"),
+    (r"globescan", "GlobeScan"), (r"\bfh canada", "FH Canada Research"), (r"\bsqm\b", "SQM Group"),
+    (r"solugik", "Solugik Public Affairs"),
+    # English and French names of the same organisation
+    (r"safe boating council|securite nautique", "Canadian Safe Boating Council"),
+    (r"royal canadian legion|legion royale canadienne", "Royal Canadian Legion"),
+    (r"supply chain (?:&|and) logistics|chaine d.approvisionnement et logistique", "Supply Chain & Logistics Association Canada"),
+    (r"water policy and governance|gouvernance dans le secteur de l.eau", "Water Policy and Governance Group"),
 ]
 FIRM_GROUP_RES = [(re.compile(p, re.I), name) for p, name in FIRM_GROUPS]
 ALIASES = {"Associés de recherche EKOS": "EKOS Research Associates",
@@ -268,10 +277,24 @@ def supplier_group(name: str) -> str:
         return ""
     first = name.split(" / ")[0]
     for rx, group in FIRM_GROUP_RES:
-        if rx.search(first):
+        if rx.search(fold(first)):
             return group
-    first = re.sub(r"\b(inc|ltd|limited|corporation|corp|partnership|lp|llp|gp)\b\.?|^the\s+", "", first, flags=re.I)
-    return " ".join(first.replace(",", " ").split()).strip(" .") or name
+    first = re.sub(r"\b(incorporated|inc|ltd|limited|corporation|corp|partnership|lp|llp|gp)\b\.?|^the\s+", "", first, flags=re.I)
+    first = re.sub(r"\(\s*\)", "", first)
+    return " ".join(first.replace(",", " ").split()).strip(" .;") or name
+
+
+def unify_groups(rows) -> None:
+    """Merge groups spelled differently only in capitals, accents or punctuation
+    ('DELTA MEDIA' and 'Delta Media'), keeping the most common spelling."""
+    counts: dict[str, Counter] = defaultdict(Counter)
+    for r in rows:
+        if r.get("supplier_group"):
+            counts[re.sub(r"[^a-z0-9]", "", fold(r["supplier_group"]))][r["supplier_group"]] += 1
+    best = {k: max(c, key=lambda g: (g != g.upper(), c[g], g)) for k, c in counts.items()}
+    for r in rows:
+        if r.get("supplier_group"):
+            r["supplier_group"] = best[re.sub(r"[^a-z0-9]", "", fold(r["supplier_group"]))]
 
 
 def set_known_suppliers(names) -> None:
@@ -559,6 +582,7 @@ def main() -> int:
     n_fix = apply_corrections(rows, args.corrections)
     if n_fix:
         print(f"Applied {n_fix} corrections from {args.corrections}")
+    unify_groups(rows)
 
     print(f"Open data matched {matched} listings; "
           f"budget known for {sum(1 for r in rows if r['budget'])}, "
