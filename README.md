@@ -33,6 +33,9 @@ It has keyword search (titles, suppliers, POR numbers and an excerpt
 of each report), multi-select department and research-firm filters, a
 year filter, budget totals, and a paged list of reports (5, 10, 20, 50 or 100 per
 page). Filters are kept in the page address, so a filtered view can be shared as a link.
+Click the known-budget total to cycle between all studies, studies with a known budget,
+and studies without one. The research-firms tile similarly filters studies with or
+without a named firm.
 
 | File | What it does |
 |---|---|

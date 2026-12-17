@@ -128,6 +128,7 @@
   .tile .label { color: var(--text-secondary); font-size: 13px; }
   .tile .value { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 2px; line-height: 1.2; }
   .tile .value-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  #budget-filter, #firm-filter { text-decoration: underline dotted; text-underline-offset: 4px; }
   .tile .value-button:hover { color: var(--accent); text-decoration: underline; }
   .tile .value-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
   .tile .sub { color: var(--text-secondary); font-size: 12px; margin-top: 2px; }
@@ -210,7 +211,7 @@
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const VERSION = "0.19"; // each release adds 0.01 (0.11, 0.12, ...); see changelog.html and CHANGELOG.md
+const VERSION = "0.20"; // each release adds 0.01 (0.11, 0.12, ...); see changelog.html and CHANGELOG.md
 const CSV_URL = "data/por_reports.csv";
 const TEXT_URL = "data/search_text.json";
 const NEW_DAYS = 30;
@@ -240,7 +241,11 @@ const T = {
     reset: "Reset", remove: x => "Remove " + x, unknown: "(Unknown)",
     studies: "Studies", studiesSub: "research projects",
     budgetTotal: "Known budget, total", budgetSub: (a, b) => `${a} of ${b} studies have a budget`,
+    budgetModes: { all: "All studies", with: "Studies with a budget", without: "Studies without a budget" },
+    budgetNext: { all: "Click to show studies with a budget", with: "Click to show studies without a budget", without: "Click to show all studies" },
     firmsTile: "Research firms", firmsSub: n => `named on ${n} studies`,
+    firmModes: { all: "All studies", with: "Studies with a named firm", without: "Studies without a named firm" },
+    firmNext: { all: "Click to show studies with a named firm", with: "Click to show studies without a named firm", without: "Click to show all studies" },
     deptsTile: "Departments", deptsSub: "that commissioned studies",
     years: "Years covered", yearsSub: "by archive year folder",
     added: n => `Added in last ${n} days`, tracking: d => "tracking since " + d,
@@ -280,7 +285,11 @@ const T = {
     reset: "Réinitialiser", remove: x => "Retirer " + x, unknown: "(Inconnu)",
     studies: "Études", studiesSub: "projets de recherche",
     budgetTotal: "Budget connu, total", budgetSub: (a, b) => `${a} des ${b} études ont un budget`,
+    budgetModes: { all: "Toutes les études", with: "Études avec budget", without: "Études sans budget" },
+    budgetNext: { all: "Cliquez pour afficher les études avec budget", with: "Cliquez pour afficher les études sans budget", without: "Cliquez pour afficher toutes les études" },
     firmsTile: "Firmes de recherche", firmsSub: n => `nommées pour ${n} études`,
+    firmModes: { all: "Toutes les études", with: "Études avec firme nommée", without: "Études sans firme nommée" },
+    firmNext: { all: "Cliquez pour afficher les études avec une firme nommée", with: "Cliquez pour afficher les études sans firme nommée", without: "Cliquez pour afficher toutes les études" },
     deptsTile: "Ministères", deptsSub: "ayant commandé des études",
     years: "Années couvertes", yearsSub: "selon le dossier d'archives",
     added: n => `Ajoutées depuis ${n} jours`, tracking: d => "suivi depuis le " + d,
@@ -351,7 +360,7 @@ const hideTip = () => { tip.style.display = "none"; };
 
 // ---------- data model: one entry per study, with its English and French listings ----------
 let STUDIES = [], TEXT = null, DEPTS = {}, SUPS = new Set(), YMIN = 0, YMAX = 0, BASELINE = "", UPDATED = "";
-const state = { sort: "year", dir: -1, page: 0, size: 5, depts: new Set(), sups: new Set(), newOnly: false };
+const state = { sort: "year", dir: -1, page: 0, size: 5, depts: new Set(), sups: new Set(), newOnly: false, budgetFilter: "all", firmFilter: "all" };
 const UNKNOWN = "(Unknown)";
 
 // ".../052-23-e/index.html" and ".../052-23-f/index.html" -> ".../052-23"
@@ -444,6 +453,8 @@ function filtered(skip) {
     (skip === "dept" || !state.depts.size || state.depts.has(s.dept)) &&
     (skip === "sup" || !state.sups.size || state.sups.has(s.firm || UNKNOWN)) &&
     (!state.newOnly || (s.firstSeen > BASELINE && s.firstSeen >= cutoff)) &&
+    (state.budgetFilter === "all" || (state.budgetFilter === "with" ? s.budget > 0 : !(s.budget > 0))) &&
+    (state.firmFilter === "all" || (state.firmFilter === "with" ? !!s.firm : !s.firm)) &&
     (!s.y || (s.y >= yf && s.y <= yt)) &&
     (!terms.length || terms.every(x => studyText(s).includes(x))));
 }
@@ -555,6 +566,8 @@ function renderChips() {
   const chips = [
     ...[...state.depts].map(k => ({ t: deptName(k), x: () => state.depts.delete(k) })),
     ...[...state.sups].map(k => ({ t: firmName(k), x: () => state.sups.delete(k) })),
+    ...(state.budgetFilter === "all" ? [] : [{ t: t().budgetModes[state.budgetFilter], x: () => { state.budgetFilter = "all"; } }]),
+    ...(state.firmFilter === "all" ? [] : [{ t: t().firmModes[state.firmFilter], x: () => { state.firmFilter = "all"; } }]),
   ];
   $("chips").innerHTML = chips.map((c, i) => `<span class="chip">${esc(c.t)}<button type="button" data-i="${i}" aria-label="${esc(t().remove(c.t))}">×</button></span>`).join("");
   $("chips").querySelectorAll("button").forEach(b => b.onclick = () => { chips[+b.dataset.i].x(); update(); });
@@ -588,8 +601,8 @@ function render() {
   $("app").innerHTML = `
     <div class="tiles">
       <div class="tile"><div class="label">${x.studies}</div><div class="value">${fmt(st.length)}</div><div class="sub">${x.studiesSub}</div></div>
-      <div class="tile"><div class="label">${x.budgetTotal}</div><div class="value">${moneyShort(totalBudget)}</div><div class="sub">${x.budgetSub(fmt(withBudget.length), fmt(st.length))}</div></div>
-      <div class="tile"><div class="label">${x.firmsTile}</div><div class="value">${fmt(firms.size)}</div><div class="sub">${x.firmsSub(fmt(st.filter(s => s.firm).length))}</div></div>
+      <div class="tile"><div class="label">${x.budgetTotal}</div><div class="value"><button type="button" class="value-button" id="budget-filter" aria-label="${esc(`${x.budgetTotal}: ${money(totalBudget)}. ${x.budgetModes[state.budgetFilter]}. ${x.budgetNext[state.budgetFilter]}`)}">${moneyShort(totalBudget)}</button></div><div class="sub">${x.budgetSub(fmt(withBudget.length), fmt(st.length))}</div><div class="sub">${x.budgetModes[state.budgetFilter]} · ${x.budgetNext[state.budgetFilter]}</div></div>
+      <div class="tile"><div class="label">${x.firmsTile}</div><div class="value"><button type="button" class="value-button" id="firm-filter" aria-label="${esc(`${x.firmsTile}: ${fmt(firms.size)}. ${x.firmModes[state.firmFilter]}. ${x.firmNext[state.firmFilter]}`)}">${fmt(firms.size)}</button></div><div class="sub">${x.firmsSub(fmt(st.filter(s => s.firm).length))}</div><div class="sub">${x.firmModes[state.firmFilter]} · ${x.firmNext[state.firmFilter]}</div></div>
       <div class="tile"><div class="label">${x.deptsTile}</div><div class="value">${fmt(depts.size)}</div><div class="sub">${x.deptsSub}</div></div>
       <div class="tile"><div class="label">${x.years}</div><div class="value">${years.length ? Math.min(...years) + "–" + Math.max(...years) : "—"}</div><div class="sub">${x.yearsSub}</div></div>
       <div class="tile"><div class="label">${x.added(NEW_DAYS)}</div><div class="value"><button type="button" class="value-button" id="new-count" aria-label="${state.newOnly ? x.viewAll : x.viewNew}" aria-pressed="${state.newOnly}">${fmt(newCount)}</button></div><div class="sub">${BASELINE ? x.tracking(dateText(BASELINE)) : ""}</div></div>
@@ -686,6 +699,16 @@ function render() {
       <td class="files">${files(s, r)}</td>
       <td class="num">${s.firstSeen ? esc(dateText(s.firstSeen)) : '<span class="muted">—</span>'}</td></tr>`;
   }).join("") || `<tr><td colspan="8" class="muted">${x.noRows}</td></tr>`;
+  $("budget-filter").onclick = () => {
+    state.budgetFilter = state.budgetFilter === "all" ? "with" : state.budgetFilter === "with" ? "without" : "all";
+    update();
+    $("budget-filter").focus({ preventScroll: true });
+  };
+  $("firm-filter").onclick = () => {
+    state.firmFilter = state.firmFilter === "all" ? "with" : state.firmFilter === "with" ? "without" : "all";
+    update();
+    $("firm-filter").focus({ preventScroll: true });
+  };
   $("new-count").onclick = () => {
     state.newOnly = !state.newOnly;
     update();
@@ -753,6 +776,8 @@ function writeHash() {
   if (state.depts.size) p.set("dept", [...state.depts].join(","));
   if (state.sups.size) p.set("sup", [...state.sups].join("|"));
   if (state.newOnly) p.set("new", "1");
+  if (state.budgetFilter !== "all") p.set("budget", state.budgetFilter);
+  if (state.firmFilter !== "all") p.set("firm", state.firmFilter);
   if (+$("yfrom").value !== YMIN) p.set("from", $("yfrom").value);
   if (+$("yto").value !== YMAX) p.set("to", $("yto").value);
   if (state.size !== 5) p.set("n", state.size);
@@ -762,6 +787,8 @@ function readHash() {
   const p = new URLSearchParams(location.hash.slice(1));
   $("q").value = p.get("q") || "";
   state.newOnly = p.get("new") === "1";
+  state.budgetFilter = ["with", "without"].includes(p.get("budget")) ? p.get("budget") : "all";
+  state.firmFilter = ["with", "without"].includes(p.get("firm")) ? p.get("firm") : "all";
   (p.get("dept") || "").split(",").filter(k => DEPTS[k]).forEach(k => state.depts.add(k));
   (p.get("sup") || "").split("|").filter(k => SUPS.has(k)).forEach(k => state.sups.add(k));
   if (+p.get("from") >= YMIN && +p.get("from") <= YMAX) $("yfrom").value = p.get("from");
@@ -823,7 +850,7 @@ async function init() {
     update();
   }));
   $("reset").onclick = () => {
-    $("q").value = ""; state.depts.clear(); state.sups.clear(); state.newOnly = false;
+    $("q").value = ""; state.depts.clear(); state.sups.clear(); state.newOnly = false; state.budgetFilter = "all"; state.firmFilter = "all";
     $("yfrom").value = YMIN; $("yto").value = YMAX; update();
   };
   $("lang-toggle").onclick = () => setLanguage(L === "en" ? "fr" : "en");

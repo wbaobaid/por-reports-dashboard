@@ -93,6 +93,14 @@
 // Version history, newest first, in the Keep a Changelog style. Each release adds 0.01: 0.11, 0.12, 0.13...
 // When releasing: add an entry here, in CHANGELOG.md, and update VERSION in index.html.
 const RELEASES = [
+  { v: "0.20", date: "2026-12-17", changes: {
+    added: [
+      ["Click the budget total to cycle between all studies, studies with a known budget and studies without one.",
+       "Cliquez sur le budget total pour passer entre toutes les études, celles avec un budget connu et celles sans budget connu."],
+      ["Click the research-firms total to show studies with a named firm, studies without one or all studies.",
+       "Cliquez sur le nombre de firmes de recherche pour afficher les études avec une firme nommée, celles sans firme nommée ou toutes les études."],
+    ],
+  } },
   { v: "0.19", date: "2026-12-17", changes: {
     fixed: [
       ["Research firms that appear under several spellings, or under both an English and a French name (for example Phase 5, Decima and Circum), are now counted once, so the number of research firms is more accurate.",

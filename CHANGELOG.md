@@ -10,6 +10,12 @@ are not versions. Versions track changes to the dashboard and the data collectio
 
 A bilingual version of this log is on the dashboard's "What's new" page (`changelog.html`).
 
+## [0.20] - 2026-12-17
+
+### Added
+- Click the budget total to cycle between all studies, studies with a known budget and studies without one.
+- Click the research-firms total to show studies with a named firm, studies without one or all studies.
+
 ## [0.19] - 2026-12-17
 
 ### Fixed
@@ -103,7 +109,8 @@ A bilingual version of this log is on the dashboard's "What's new" page (`change
 - Dashboard with summary tiles, studies-per-year and top-departments charts,
   filters, and a searchable list of reports.
 
-[0.19]: https://github.com/wbaobaid/por-reports-dashboard/tree/main
+[0.20]: https://github.com/wbaobaid/por-reports-dashboard/tree/main
+[0.19]: https://github.com/wbaobaid/por-reports-dashboard/tree/fd7159b
 [0.18]: https://github.com/wbaobaid/por-reports-dashboard/tree/fd4b313
 [0.17]: https://github.com/wbaobaid/por-reports-dashboard/tree/4a5cbc0
 [0.16]: https://github.com/wbaobaid/por-reports-dashboard/tree/a08999a
