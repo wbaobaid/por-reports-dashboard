@@ -93,6 +93,22 @@
 // Version history, newest first, in the Keep a Changelog style. Each release adds 0.01: 0.11, 0.12, 0.13...
 // When releasing: add an entry here, in CHANGELOG.md, and update VERSION in index.html.
 const RELEASES = [
+  { v: "0.21", date: "2026-12-23", changes: {
+    added: [
+      ["Download the reports that match your filters as a CSV file, with the button above the list.",
+       "Téléchargez en CSV les rapports qui correspondent à vos filtres, avec le bouton au-dessus de la liste."],
+    ],
+    changed: [
+      ["The list now shows the most recently added reports first, then the newest year and the highest POR number. Click a column heading to sort another way.",
+       "La liste affiche maintenant d’abord les rapports ajoutés le plus récemment, puis l’année la plus récente et le numéro de ROP le plus élevé. Cliquez sur un en-tête de colonne pour trier autrement."],
+    ],
+    fixed: [
+      ["Corrected the supplier and budget of Agriculture and Agri-Food Canada POR 001-21, the budget of Natural Resources Canada POR 089-18, and the POR number of an Innovation, Science and Economic Development Canada study (059-22, not 059-23), checked against the reports and the government's annual POR reports.",
+       "Correction du fournisseur et du budget de l’étude ROP 001-21 d’Agriculture et Agroalimentaire Canada, du budget de l’étude ROP 089-18 de Ressources naturelles Canada, et du numéro de ROP d’une étude d’Innovation, Sciences et Développement économique Canada (059-22, et non 059-23), vérifiés dans les rapports et dans les rapports annuels du gouvernement sur la ROP."],
+      ["A supplier corrected on one language version of a report now also fills in the other language version when it is blank.",
+       "Un fournisseur corrigé dans une version linguistique d’un rapport complète maintenant aussi l’autre version lorsqu’elle est vide."],
+    ],
+  } },
   { v: "0.20", date: "2026-12-17", changes: {
     added: [
       ["Click the budget total to cycle between all studies, studies with a known budget and studies without one.",

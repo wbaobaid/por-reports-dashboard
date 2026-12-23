@@ -157,6 +157,8 @@
   .table-card { margin-top: 12px; }
   .table-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
   .table-head label { color: var(--text-secondary); font-size: 13px; display: flex; gap: 6px; align-items: center; }
+  .table-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .export { font: inherit; font-size: 13px; color: var(--accent); background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
   .table-head select { font: inherit; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 3px 6px; }
   .scroll { overflow-x: auto; margin-top: 8px; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -211,7 +213,7 @@
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const VERSION = "0.20"; // each release adds 0.01 (0.11, 0.12, ...); see changelog.html and CHANGELOG.md
+const VERSION = "0.21"; // each release adds 0.01 (0.11, 0.12, ...); see changelog.html and CHANGELOG.md
 const CSV_URL = "data/por_reports.csv";
 const TEXT_URL = "data/search_text.json";
 const NEW_DAYS = 30;
@@ -258,6 +260,7 @@ const T = {
     nStudies: n => `<b>${n}</b> studies`, withBudget: (a, b) => `${a} of ${b} studies have a budget`,
     knownBudget: m => `${m} known budget`,
     reports: "Reports", nReports: n => `· ${n} reports`, perPage: "Reports per page",
+    exportCsv: "Download these results (CSV)", exportHint: "Every listing of the studies matching the current filters, in table order",
     cols: { year: "Year", firstSeen: "First seen", por: "POR #", title: "Title", dept: "Department", sup: "Supplier", budget: "Budget", files: "Files" },
     fromReport: "from report", corrected: "corrected", isNew: "New", onlyIn: "French only", otherLang: "Français",
     noRows: "No reports match these filters.",
@@ -302,6 +305,7 @@ const T = {
     nStudies: n => `<b>${n}</b> études`, withBudget: (a, b) => `${a} des ${b} études ont un budget`,
     knownBudget: m => `${m} de budget connu`,
     reports: "Rapports", nReports: n => `· ${n} rapports`, perPage: "Rapports par page",
+    exportCsv: "Télécharger ces résultats (CSV)", exportHint: "Toutes les fiches des études correspondant aux filtres actuels, dans l’ordre du tableau",
     cols: { year: "Année", firstSeen: "Première apparition", por: "Nº ROP", title: "Titre", dept: "Ministère", sup: "Fournisseur", budget: "Budget", files: "Fichiers" },
     fromReport: "selon le rapport", corrected: "corrigé", isNew: "Nouveau", onlyIn: "Anglais seulement", otherLang: "English",
     noRows: "Aucun rapport ne correspond à ces filtres.",
@@ -316,6 +320,7 @@ const t = () => T[L];
 const loc = () => (L === "fr" ? "fr-CA" : "en-CA");
 
 // ---------- helpers ----------
+let CSV_HEAD = []; // column order of por_reports.csv, reused for the filtered download
 function parseCSV(text) {
   const rows = []; let row = [], field = "", i = 0, q = false;
   while (i < text.length) {
@@ -333,6 +338,7 @@ function parseCSV(text) {
   }
   if (field || row.length) { row.push(field); rows.push(row); }
   const head = rows.shift();
+  CSV_HEAD = head;
   return rows.filter(r => r.length > 1).map(r => Object.fromEntries(head.map((h, j) => [h, r[j] ?? ""])));
 }
 const $ = id => document.getElementById(id);
@@ -360,7 +366,7 @@ const hideTip = () => { tip.style.display = "none"; };
 
 // ---------- data model: one entry per study, with its English and French listings ----------
 let STUDIES = [], TEXT = null, DEPTS = {}, SUPS = new Set(), YMIN = 0, YMAX = 0, BASELINE = "", UPDATED = "";
-const state = { sort: "year", dir: -1, page: 0, size: 5, depts: new Set(), sups: new Set(), newOnly: false, budgetFilter: "all", firmFilter: "all" };
+const state = { sort: "firstSeen", dir: -1, page: 0, size: 5, depts: new Set(), sups: new Set(), newOnly: false, budgetFilter: "all", firmFilter: "all" };
 const UNKNOWN = "(Unknown)";
 
 // ".../052-23-e/index.html" and ".../052-23-f/index.html" -> ".../052-23"
@@ -615,7 +621,8 @@ function render() {
     </div>
     <div class="card table-card">
       <div class="table-head"><h2>${x.reports} <span class="muted" id="count"></span></h2>
-        <label>${x.perPage} <select id="size">${PAGE_SIZES.map(n => `<option ${n === state.size ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>
+        <div class="table-tools"><button type="button" id="export" class="export" title="${x.exportHint}">${x.exportCsv}</button>
+        <label>${x.perPage} <select id="size">${PAGE_SIZES.map(n => `<option ${n === state.size ? "selected" : ""}>${n}</option>`).join("")}</select></label></div></div>
       <div class="scroll"><table>
         <thead><tr>
           <th data-s="year">${x.cols.year}</th><th data-s="por">${x.cols.por}</th><th data-s="title">${x.cols.title}</th>
@@ -657,14 +664,16 @@ function render() {
     tipHtml: d => `${esc(d.label)}<br>${x.nStudies(fmt(d.v))} · ${x.knownBudget(money(sumBy(supSt, s => s.firm, d.k)))}`,
     onPick: k => { toggle(state.sups, k); update(); } });
 
-  // Table
+  // Table: chosen column first, then newest year, then largest POR number (numeric-aware)
   const key = state.sort, dir = state.dir;
+  const tieBreak = (a, b) => (b.y - a.y) || b.por.localeCompare(a.por, "en", { numeric: true })
+    || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
   const val = (s, k) => k === "year" ? s.y : k === "budget" ? s.budget
     : k === "title" ? fold(shown(s).title) : k === "dept" ? fold(deptName(s.dept)) : fold(s[k] || "");
   st.sort((a, b) => {
     const va = val(a, key), vb = val(b, key);
     if (typeof va === "string" && (!va || !vb) && va !== vb) return va ? -1 : 1; // blanks last
-    return (va < vb ? -1 : va > vb ? 1 : 0) * dir || (a.por < b.por ? 1 : -1);
+    return (va < vb ? -1 : va > vb ? 1 : 0) * dir || tieBreak(a, b);
   });
   const pages = Math.max(1, Math.ceil(st.length / state.size));
   state.page = Math.min(state.page, pages - 1);
@@ -715,6 +724,7 @@ function render() {
     $("app").querySelector(".table-card").scrollIntoView({ behavior: "smooth", block: "start" });
   };
   $("count").textContent = x.nReports(fmt(st.length));
+  $("export").onclick = () => downloadCSV(st);
   $("pg").textContent = x.page(fmt(state.page + 1), fmt(pages));
   $("prev").disabled = state.page === 0;
   $("next").disabled = state.page >= pages - 1;
@@ -724,8 +734,22 @@ function render() {
   document.querySelectorAll("th[data-s]").forEach(th => {
     const s = th.dataset.s;
     th.textContent = th.textContent.replace(/ [▲▼]$/, "") + (s === key ? (dir > 0 ? " ▲" : " ▼") : "");
-    th.onclick = () => { state.dir = state.sort === s ? -state.dir : (s === "year" || s === "budget" ? -1 : 1); state.sort = s; render(); };
+    th.onclick = () => { state.dir = state.sort === s ? -state.dir : (s === "year" || s === "budget" || s === "firstSeen" ? -1 : 1); state.sort = s; render(); };
   });
+}
+
+// ---------- download the filtered results ----------
+function downloadCSV(studies) {
+  const cell = v => /[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+  const lines = [CSV_HEAD.map(cell).join(",")];
+  studies.forEach(s => s.rows.forEach(r => lines.push(CSV_HEAD.map(h => cell(r[h] ?? "")).join(","))));
+  // "\ufeff" (byte-order mark) so Excel opens accented French text correctly
+  const blob = new Blob(["\ufeff" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `por-reports-filtered-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 // ---------- language ----------

@@ -445,20 +445,27 @@ def pick_document(row: dict) -> str:
 
 
 CORRECTABLE = ("supplier", "budget", "contract_number")
+EARLY_CORRECTABLE = ("por_number",)  # applied before the open-data join, which uses it
 
 
-def apply_corrections(rows: list[dict], path: str) -> int:
+def apply_corrections(rows: list[dict], path: str, fields: tuple = CORRECTABLE) -> int:
     """Apply data/corrections.csv (report_url, field, value, source_note). Each correction was
-    checked against the report itself; an empty value clears a wrong value."""
+    checked against the report itself; an empty value clears a wrong value. Only the given
+    fields are applied: POR numbers first (EARLY_CORRECTABLE), the rest after the join."""
     if not os.path.exists(path):
         return 0
     by_url = {r["report_url"]: r for r in rows}
     n = 0
     with open(path, newline="", encoding="utf-8") as f:
         for c in csv.DictReader(f):
-            r = by_url.get((c.get("report_url") or "").strip())
+            url = (c.get("report_url") or "").strip()
             field = (c.get("field") or "").strip()
-            if not r or field not in CORRECTABLE:
+            if not url and not field:
+                continue  # blank line
+            if field in CORRECTABLE + EARLY_CORRECTABLE and field not in fields:
+                continue  # handled by the other pass
+            r = by_url.get(url)
+            if not r or field not in fields:
                 print(f"  ! skipped correction {c}", file=sys.stderr)
                 continue
             value = (c.get("value") or "").strip()
@@ -469,6 +476,21 @@ def apply_corrections(rows: list[dict], path: str) -> int:
                 r["budget_source"] = "correction" if value else ""
             n += 1
     return n
+
+
+def fill_twins(rows: list[dict]) -> None:
+    """The English and French listings of one study should agree: fill blanks from the twin.
+    Never overwrites a value."""
+    twins: dict[tuple, list] = defaultdict(list)
+    for r in rows:
+        if r["por_number"]:
+            twins[(r["department_slug"], r["por_number"])].append(r)
+    for group in twins.values():
+        for k in ("supplier", "supplier_group", "budget", "budget_source", "contract_number"):
+            val = next((g[k] for g in group if g.get(k)), "")
+            for g in group:
+                if not g.get(k):
+                    g[k] = val
 
 
 def main() -> int:
@@ -490,6 +512,10 @@ def main() -> int:
     for k in NEW_FIELDS:
         if k not in fields:
             fields.append(k)
+    # POR numbers mistyped in the archive listing (checked against the report itself)
+    n_por = apply_corrections(rows, args.corrections, EARLY_CORRECTABLE)
+    if n_por:
+        print(f"Applied {n_por} POR-number corrections")
     texts: dict[str, str] = {}
     if os.path.exists(args.text):
         with open(args.text, encoding="utf-8") as f:
@@ -567,21 +593,13 @@ def main() -> int:
         r["supplier_group"] = supplier_group(r["supplier"])
 
     # The English and French listings of one study should agree: fill gaps from the twin
-    twins: dict[tuple, list] = defaultdict(list)
-    for r in rows:
-        if r["por_number"]:
-            twins[(r["department_slug"], r["por_number"])].append(r)
-    for group in twins.values():
-        for k in ("supplier", "supplier_group", "budget", "budget_source", "contract_number"):
-            val = next((g[k] for g in group if g.get(k)), "")
-            for g in group:
-                if not g.get(k):
-                    g[k] = val
+    fill_twins(rows)
 
     # 3. Checked manual corrections win over everything else (data/corrections.csv)
     n_fix = apply_corrections(rows, args.corrections)
     if n_fix:
         print(f"Applied {n_fix} corrections from {args.corrections}")
+    fill_twins(rows)  # a correction on one language also fills a blank twin
     unify_groups(rows)
 
     print(f"Open data matched {matched} listings; "

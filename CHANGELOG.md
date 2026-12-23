@@ -10,6 +10,23 @@ are not versions. Versions track changes to the dashboard and the data collectio
 
 A bilingual version of this log is on the dashboard's "What's new" page (`changelog.html`).
 
+## [0.21] - 2026-12-23
+
+### Added
+- Download the reports that match your filters as a CSV file, with the button above the list.
+
+### Changed
+- The list now shows the most recently added reports first, then the newest year and the
+  highest POR number. Click a column heading to sort another way.
+
+### Fixed
+- Corrected the supplier and budget of Agriculture and Agri-Food Canada POR 001-21 (French
+  listing) and the budget of Natural Resources Canada POR 089-18, and the POR number of an
+  Innovation, Science and Economic Development Canada study (059-22, not 059-23), checked
+  against the reports and the government's annual POR reports.
+- A supplier corrected on one language version of a report now also fills in the other
+  language version when it is blank.
+
 ## [0.20] - 2026-12-17
 
 ### Added
@@ -109,7 +126,8 @@ A bilingual version of this log is on the dashboard's "What's new" page (`change
 - Dashboard with summary tiles, studies-per-year and top-departments charts,
   filters, and a searchable list of reports.
 
-[0.20]: https://github.com/wbaobaid/por-reports-dashboard/tree/main
+[0.21]: https://github.com/wbaobaid/por-reports-dashboard/tree/main
+[0.20]: https://github.com/wbaobaid/por-reports-dashboard/tree/b2f974e
 [0.19]: https://github.com/wbaobaid/por-reports-dashboard/tree/fd7159b
 [0.18]: https://github.com/wbaobaid/por-reports-dashboard/tree/fd4b313
 [0.17]: https://github.com/wbaobaid/por-reports-dashboard/tree/4a5cbc0
